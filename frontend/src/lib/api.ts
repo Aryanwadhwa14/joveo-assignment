@@ -28,6 +28,7 @@ export async function startRun(params: {
   rawRequest: string;
   structuredOverrides?: Record<string, unknown>;
   idempotencyKey?: string;
+  requirePlanApproval?: boolean;
 }): Promise<RunEnvelope> {
   const res = await fetch(`${BASE}/runs`, {
     method: "POST",
@@ -36,6 +37,7 @@ export async function startRun(params: {
       raw_request: params.rawRequest,
       structured_overrides: params.structuredOverrides,
       idempotency_key: params.idempotencyKey,
+      require_plan_approval: Boolean(params.requirePlanApproval),
     }),
   });
   if (!res.ok) return parseError(res);
@@ -44,7 +46,8 @@ export async function startRun(params: {
 
 export async function resumeRun(params: {
   threadId: string;
-  answers: Record<string, string>;
+  answers?: Record<string, string>;
+  planDecision?: Record<string, unknown>;
   interruptId: string | null;
   revision: number;
   cancelled?: boolean;
@@ -53,7 +56,8 @@ export async function resumeRun(params: {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      answers: params.answers,
+      answers: params.answers ?? {},
+      plan_decision: params.planDecision,
       interrupt_id: params.interruptId,
       revision: params.revision,
       cancelled: Boolean(params.cancelled),

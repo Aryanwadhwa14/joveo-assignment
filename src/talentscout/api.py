@@ -26,6 +26,7 @@ from talentscout.schemas import (
     RunStatus,
     RunWarning,
     SearchAttempt,
+    SearchPlan,
 )
 from talentscout.state import create_initial_state
 from talentscout.tools.adzuna import AdzunaClient
@@ -35,10 +36,12 @@ class StartRunRequest(BaseModel):
     raw_request: str = Field(min_length=2, max_length=400)
     structured_overrides: dict[str, Any] | None = None
     idempotency_key: str | None = Field(default=None, max_length=128)
+    require_plan_approval: bool = False
 
 
 class ResumeRunRequest(BaseModel):
     answers: dict[str, str] = Field(default_factory=dict)
+    plan_decision: dict[str, Any] | None = None
     interrupt_id: str | None = Field(default=None, max_length=128)
     revision: int = Field(ge=0)
     cancelled: bool = False
@@ -49,8 +52,10 @@ class RunEnvelope(BaseModel):
     status: RunStatus
     phase: str
     interrupt_id: str | None = None
+    interrupt_type: Literal["clarification", "plan_approval"] | None = None
     revision: int
     questions: list[Question] = Field(default_factory=list)
+    search_plan: SearchPlan | None = None
     warnings: list[RunWarning] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
     metrics: MarketMetrics | None = None
@@ -92,10 +97,20 @@ def _envelope_from_result(
     interrupts = result.get("__interrupt__")
     has_interrupt = bool(interrupts)
     questions: list[Question] = []
+    interrupt_type: Literal["clarification", "plan_approval"] | None = None
+    search_plan = (
+        SearchPlan.model_validate(result["search_plan"]) if result.get("search_plan") else None
+    )
 
     if has_interrupt:
         payload = interrupts[0].value
-        questions = [Question.model_validate(q) for q in payload.get("questions", [])]
+        if isinstance(payload, dict) and payload.get("type") == "plan_approval":
+            interrupt_type = "plan_approval"
+            if payload.get("search_plan"):
+                search_plan = SearchPlan.model_validate(payload["search_plan"])
+        else:
+            interrupt_type = "clarification"
+            questions = [Question.model_validate(q) for q in payload.get("questions", [])]
         record.interrupt_id = str(uuid4())
         status = RunStatus.AWAITING_INPUT
     else:
@@ -112,8 +127,10 @@ def _envelope_from_result(
         status=status,
         phase=_derive_phase(result, has_interrupt),
         interrupt_id=record.interrupt_id,
+        interrupt_type=interrupt_type,
         revision=record.revision,
         questions=questions,
+        search_plan=search_plan,
         warnings=warnings,
         assumptions=list(result.get("assumptions", [])),
         metrics=metrics,
@@ -180,6 +197,7 @@ def create_app(
                 body.raw_request,
                 run_id=thread_id,
                 structured_overrides=body.structured_overrides,
+                require_plan_approval=body.require_plan_approval,
             )
             result = graph.invoke(initial, {"configurable": {"thread_id": thread_id}})
             rec.revision += 1
@@ -211,9 +229,12 @@ def create_app(
             if body.interrupt_id and body.interrupt_id != rec.interrupt_id:
                 raise HTTPException(status_code=409, detail="Stale or mismatched interrupt_id.")
 
-            resume_payload: dict[str, Any] = (
-                {"cancelled": True} if body.cancelled else dict(body.answers)
-            )
+            if body.cancelled:
+                resume_payload: dict[str, Any] = {"cancelled": True}
+            elif body.plan_decision is not None:
+                resume_payload = dict(body.plan_decision)
+            else:
+                resume_payload = dict(body.answers)
             result = graph.invoke(
                 Command(resume=resume_payload),
                 {"configurable": {"thread_id": thread_id}},

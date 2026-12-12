@@ -34,7 +34,12 @@ from talentscout.nodes.gather import (
     route_after_decide,
 )
 from talentscout.nodes.intake import intake_node
-from talentscout.nodes.plan import make_plan_search_node
+from talentscout.nodes.plan import (
+    make_plan_search_node,
+    plan_approval_interrupt_node,
+    route_after_plan,
+    route_after_plan_approval,
+)
 from talentscout.state import TalentScoutState
 from talentscout.tools.adzuna import AdzunaClient, make_search_jobs_tool
 
@@ -58,6 +63,7 @@ def build_graph(
     builder.add_node("clarify_interrupt", clarify_interrupt_node)
     builder.add_node("needs_input_stop", needs_input_stop_node)
     builder.add_node("plan_search", make_plan_search_node(model, cfg))
+    builder.add_node("plan_approval_interrupt", plan_approval_interrupt_node)
     builder.add_node("agent_decide_tool", make_agent_decide_tool_node(model, search_tool, cfg))
     builder.add_node("execute_jobs_tool", make_execute_jobs_tool_node(search_tool, cfg))
     builder.add_node("normalize_dedupe_filter", make_normalize_dedupe_filter_node(model, cfg))
@@ -80,7 +86,23 @@ def build_graph(
         },
     )
     builder.add_edge("clarify_interrupt", "assess_request")
-    builder.add_edge("plan_search", "agent_decide_tool")
+    builder.add_conditional_edges(
+        "plan_search",
+        route_after_plan,
+        {
+            "approve_plan": "plan_approval_interrupt",
+            "gather": "agent_decide_tool",
+            "stop": "needs_input_stop",
+        },
+    )
+    builder.add_conditional_edges(
+        "plan_approval_interrupt",
+        route_after_plan_approval,
+        {
+            "gather": "agent_decide_tool",
+            "stop": "needs_input_stop",
+        },
+    )
     builder.add_conditional_edges(
         "agent_decide_tool",
         route_after_decide,

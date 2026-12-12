@@ -170,16 +170,77 @@ def run_interactive(
     model: ScoutModelProtocol,
     *,
     settings: Settings | None = None,
+    require_plan_approval: bool = False,
 ) -> dict[str, Any]:
     """Run the graph interactively, handling interrupt() and Command(resume=...) on one thread."""
     cfg = settings or Settings.from_env()
     graph = build_graph(model, settings=cfg)
-    initial = create_initial_state(raw_request)
+    initial = create_initial_state(raw_request, require_plan_approval=require_plan_approval)
     config = {"configurable": {"thread_id": initial["run_id"]}}
 
     result = graph.invoke(initial, config)
     while "__interrupt__" in result:
         payload = result["__interrupt__"][0].value
+        if isinstance(payload, dict) and payload.get("type") == "plan_approval":
+            plan = payload["search_plan"]
+            print(
+                f"\nSearch plan proposed: variants={plan['variants']}, "
+                f"location={plan['location']}, window={plan['date_window_days']}d"
+            )
+            try:
+                choice = input("Approve plan? [approve / edit / cancel]: ").strip().lower()
+                if choice == "cancel":
+                    result = graph.invoke(Command(resume={"action": "cancel"}), config)
+                    break
+                if choice == "edit":
+                    raw_v = input("  Comma-separated title variants (blank=keep): ").strip()
+                    raw_w = input("  Date window days 1-90 (blank=keep): ").strip()
+                    edit_payload: dict[str, Any] = {"action": "edit"}
+                    if raw_v:
+                        edit_payload["variants"] = [
+                            v.strip() for v in raw_v.split(",") if v.strip()
+                        ]
+                    if raw_w:
+                        edit_payload["date_window_days"] = int(raw_w)
+                    result = graph.invoke(Command(resume=edit_payload), config)
+                    continue
+                result = graph.invoke(Command(resume={"action": "approve"}), config)
+            except (KeyboardInterrupt, EOFError):
+                print("\nCancelling run...")
+                result = graph.invoke(Command(resume={"cancelled": True}), config)
+                break
+            continue
+
+        if isinstance(payload, dict) and payload.get("type") == "plan_approval":
+            plan = payload["search_plan"]
+            print(
+                f"\nSearch plan proposed: variants={plan['variants']}, "
+                f"location={plan['location']}, window={plan['date_window_days']}d"
+            )
+            try:
+                choice = input("Approve plan? [approve / edit / cancel]: ").strip().lower()
+                if choice == "cancel":
+                    result = graph.invoke(Command(resume={"action": "cancel"}), config)
+                    break
+                if choice == "edit":
+                    raw_v = input("  Comma-separated title variants (blank=keep): ").strip()
+                    raw_w = input("  Date window days 1-90 (blank=keep): ").strip()
+                    edit_payload: dict[str, Any] = {"action": "edit"}
+                    if raw_v:
+                        edit_payload["variants"] = [
+                            v.strip() for v in raw_v.split(",") if v.strip()
+                        ]
+                    if raw_w:
+                        edit_payload["date_window_days"] = int(raw_w)
+                    result = graph.invoke(Command(resume=edit_payload), config)
+                    continue
+                result = graph.invoke(Command(resume={"action": "approve"}), config)
+            except (KeyboardInterrupt, EOFError):
+                print("\nCancelling run...")
+                result = graph.invoke(Command(resume={"cancelled": True}), config)
+                break
+            continue
+
         print(f"\nClarification needed (round {payload['round']}):")
         answers: dict[str, str] = {}
         try:
@@ -247,6 +308,11 @@ def main(argv: list[str] | None = None) -> int:
         ),
     )
     parser.add_argument(
+        "--approve-plan",
+        action="store_true",
+        help="Pause for interactive search-plan approval before gathering",
+    )
+    parser.add_argument(
         "--offline-demo",
         action="store_true",
         help="Use offline deterministic demo model instead of Gemini (for Phase 1 testing)",
@@ -266,7 +332,9 @@ def main(argv: list[str] | None = None) -> int:
     if not args.query:
         parser.error("--query is required unless --visualize is specified.")
 
-    result = run_interactive(args.query, model, settings=settings)
+    result = run_interactive(
+        args.query, model, settings=settings, require_plan_approval=args.approve_plan
+    )
     if args.output_dir:
         save_run_artifacts(result, args.output_dir)
     safe_summary = {

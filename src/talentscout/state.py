@@ -16,6 +16,8 @@ class TalentScoutState(TypedDict):
     clarification_questions: list[dict[str, Any]]
     clarification_history: list[dict[str, Any]]
     clarification_round: int
+    require_plan_approval: bool
+    plan_approved: bool
     search_plan: dict[str, Any] | None
     search_history: list[dict[str, Any]]
     broadening_count: int
@@ -46,6 +48,7 @@ def create_initial_state(
     run_id: str | None = None,
     structured_overrides: dict[str, Any] | None = None,
     started_at: str | None = None,
+    require_plan_approval: bool = False,
 ) -> TalentScoutState:
     """Build a complete, JSON-compatible initial graph state."""
     base_request = HiringRequest.model_validate(structured_overrides or {})
@@ -56,6 +59,8 @@ def create_initial_state(
         "clarification_questions": [],
         "clarification_history": [],
         "clarification_round": 0,
+        "require_plan_approval": require_plan_approval,
+        "plan_approved": False,
         "search_plan": None,
         "search_history": [],
         "broadening_count": 0,

@@ -156,13 +156,25 @@ export interface MarketBrief {
   attribution: string;
 }
 
+export interface SearchPlan {
+  variants: string[];
+  location: string;
+  country_code: string;
+  date_window_days: number;
+  target_sample: number;
+  sufficiency_threshold: number;
+  immutable_constraints: string[];
+}
+
 export interface RunEnvelope {
   thread_id: string;
   status: RunStatus;
   phase: string;
   interrupt_id: string | null;
+  interrupt_type: "clarification" | "plan_approval" | null;
   revision: number;
   questions: Question[];
+  search_plan: SearchPlan | null;
   warnings: RunWarning[];
   assumptions: string[];
   metrics: MarketMetrics | null;

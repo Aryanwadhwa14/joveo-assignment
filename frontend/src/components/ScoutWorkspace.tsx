@@ -14,6 +14,9 @@ export function ScoutWorkspace() {
   const [cityOverride, setCityOverride] = useState("");
   const [workMode, setWorkMode] = useState("unspecified");
   const [currencyOverride, setCurrencyOverride] = useState("");
+  const [requirePlanApproval, setRequirePlanApproval] = useState(false);
+  const [planVariantsText, setPlanVariantsText] = useState("");
+  const [planWindowDays, setPlanWindowDays] = useState(30);
   const [envelope, setEnvelope] = useState<RunEnvelope | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -50,7 +53,21 @@ export function ScoutWorkspace() {
     if (envelope?.status === "awaiting_input" && envelope.questions.length > 0) {
       firstQuestionRef.current?.focus();
     }
-  }, [envelope?.interrupt_id, envelope?.status, envelope?.questions.length]);
+    if (
+      envelope?.status === "awaiting_input" &&
+      envelope.interrupt_type === "plan_approval" &&
+      envelope.search_plan
+    ) {
+      setPlanVariantsText(envelope.search_plan.variants.join(", "));
+      setPlanWindowDays(envelope.search_plan.date_window_days);
+    }
+  }, [
+    envelope?.interrupt_id,
+    envelope?.interrupt_type,
+    envelope?.status,
+    envelope?.questions.length,
+    envelope?.search_plan,
+  ]);
 
   async function handleStart(e: FormEvent) {
     e.preventDefault();
@@ -75,6 +92,7 @@ export function ScoutWorkspace() {
         rawRequest: trimmed,
         structuredOverrides: Object.keys(overrides).length > 0 ? overrides : undefined,
         idempotencyKey: `${Date.now()}-${trimmed.slice(0, 24)}`,
+        requirePlanApproval,
       });
       window.sessionStorage.setItem(THREAD_STORAGE_KEY, env.thread_id);
       setEnvelope(env);
@@ -141,6 +159,33 @@ export function ScoutWorkspace() {
       setEnvelope(updated);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Failed to cancel run.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handlePlanDecision(action: "approve" | "edit" | "cancel") {
+    if (!envelope || isSubmitting) return;
+    setErrorMsg(null);
+    setIsSubmitting(true);
+    try {
+      const variants = planVariantsText
+        .split(",")
+        .map((v) => v.trim())
+        .filter(Boolean);
+      const updated = await resumeRun({
+        threadId: envelope.thread_id,
+        planDecision:
+          action === "edit"
+            ? { action: "edit", variants, date_window_days: planWindowDays }
+            : { action },
+        interruptId: envelope.interrupt_id,
+        revision: envelope.revision,
+        cancelled: action === "cancel",
+      });
+      setEnvelope(updated);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to submit plan decision.");
     } finally {
       setIsSubmitting(false);
     }
@@ -247,6 +292,24 @@ export function ScoutWorkspace() {
                 />
               </div>
             </div>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "0.5rem",
+                marginTop: "0.75rem",
+                fontSize: "0.8125rem",
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={requirePlanApproval}
+                onChange={(e) => setRequirePlanApproval(e.target.checked)}
+                disabled={isSubmitting || envelope?.status === "awaiting_input"}
+              />
+              <span>Review search plan before gathering</span>
+            </label>
           </details>
 
           <div className={styles.btnRow}>
@@ -270,6 +333,72 @@ export function ScoutWorkspace() {
             )}
           </div>
         </form>
+
+        {envelope?.status === "awaiting_input" &&
+          envelope.interrupt_type === "plan_approval" &&
+          envelope.search_plan && (
+            <div className={styles.clarifyBox} aria-label="Search plan approval">
+              <h2 className={styles.clarifyTitle}>Review search plan</h2>
+              <p className={styles.panelDesc}>
+                Location: <strong>{envelope.search_plan.location}</strong> (
+                {envelope.search_plan.country_code.toUpperCase()})
+              </p>
+              <div>
+                <label htmlFor="plan-variants" className={styles.label}>
+                  Title variants (comma-separated, max 3)
+                </label>
+                <input
+                  id="plan-variants"
+                  className={styles.input}
+                  value={planVariantsText}
+                  onChange={(e) => setPlanVariantsText(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div>
+                <label htmlFor="plan-window" className={styles.label}>
+                  Search window (days)
+                </label>
+                <input
+                  id="plan-window"
+                  type="number"
+                  min={1}
+                  max={90}
+                  className={styles.input}
+                  value={planWindowDays}
+                  onChange={(e) => setPlanWindowDays(Number(e.target.value) || 30)}
+                  disabled={isSubmitting}
+                />
+              </div>
+              <div className={styles.btnRow}>
+                <button
+                  type="button"
+                  className={styles.primaryBtn}
+                  disabled={isSubmitting}
+                  onClick={() => handlePlanDecision("approve")}
+                >
+                  <span>Approve &amp; run</span>
+                  <ArrowRightIcon />
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  disabled={isSubmitting}
+                  onClick={() => handlePlanDecision("edit")}
+                >
+                  Save edits &amp; run
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryBtn}
+                  disabled={isSubmitting}
+                  onClick={() => handlePlanDecision("cancel")}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
 
         {envelope?.status === "awaiting_input" && envelope.questions.length > 0 && (
           <form onSubmit={handleResume} className={styles.clarifyBox} aria-label="Clarification">
@@ -359,10 +488,15 @@ export function ScoutWorkspace() {
 
         {!isSubmitting && envelope?.status === "awaiting_input" && (
           <div className={styles.statusCard}>
-            <h2 className={styles.statusHeading}>A quick clarification is needed</h2>
+            <h2 className={styles.statusHeading}>
+              {envelope.interrupt_type === "plan_approval"
+                ? "Review and approve search plan"
+                : "A quick clarification is needed"}
+            </h2>
             <p>
-              Please answer the {envelope.questions.length} question(s) in the left panel so I can
-              tailor the market brief to your exact role and location.
+              {envelope.interrupt_type === "plan_approval"
+                ? "Confirm or adjust the proposed job title variants and date window in the left panel before gathering postings."
+                : `Please answer the ${envelope.questions.length} question(s) in the left panel so I can tailor the market brief to your exact role and location.`}
             </p>
           </div>
         )}
