@@ -1,0 +1,257 @@
+"""Thin FastAPI adapter over the TalentScout LangGraph service."""
+
+from __future__ import annotations
+
+import os
+import threading
+from collections.abc import Callable
+from typing import Any, Literal
+from uuid import uuid4
+
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+from pydantic import BaseModel, Field
+
+from talentscout.config import Settings
+from talentscout.graph import build_graph
+from talentscout.models import GeminiScoutModel, ScoutModelProtocol
+from talentscout.renderers.markdown import render_brief_markdown
+from talentscout.schemas import (
+    MarketBrief,
+    MarketMetrics,
+    Question,
+    RunStatus,
+    RunWarning,
+    SearchAttempt,
+)
+from talentscout.state import create_initial_state
+from talentscout.tools.adzuna import AdzunaClient
+
+
+class StartRunRequest(BaseModel):
+    raw_request: str = Field(min_length=2, max_length=400)
+    structured_overrides: dict[str, Any] | None = None
+    idempotency_key: str | None = Field(default=None, max_length=128)
+
+
+class ResumeRunRequest(BaseModel):
+    answers: dict[str, str] = Field(default_factory=dict)
+    interrupt_id: str | None = Field(default=None, max_length=128)
+    revision: int = Field(ge=0)
+    cancelled: bool = False
+
+
+class RunEnvelope(BaseModel):
+    thread_id: str
+    status: RunStatus
+    phase: str
+    interrupt_id: str | None = None
+    revision: int
+    questions: list[Question] = Field(default_factory=list)
+    warnings: list[RunWarning] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    metrics: MarketMetrics | None = None
+    brief: MarketBrief | None = None
+    search_history: list[SearchAttempt] = Field(default_factory=list)
+
+
+class _ThreadRecord:
+    def __init__(self, thread_id: str) -> None:
+        self.thread_id = thread_id
+        self.lock = threading.Lock()
+        self.revision = 0
+        self.interrupt_id: str | None = None
+        self.last_envelope: RunEnvelope | None = None
+
+
+def _derive_phase(state: dict[str, Any], has_interrupt: bool) -> str:
+    if has_interrupt:
+        return "clarify"
+    status = state.get("status")
+    if status in (RunStatus.COMPLETE.value, RunStatus.PARTIAL.value, RunStatus.FAILED.value):
+        return status
+    if status in (RunStatus.NEEDS_INPUT.value, RunStatus.CANCELLED.value):
+        return status
+    if state.get("brief"):
+        return "brief"
+    if state.get("aggregate"):
+        return "analyze"
+    if state.get("search_history"):
+        return "gather"
+    return "intake"
+
+
+def _envelope_from_result(
+    thread_id: str,
+    result: dict[str, Any],
+    record: _ThreadRecord,
+) -> RunEnvelope:
+    interrupts = result.get("__interrupt__")
+    has_interrupt = bool(interrupts)
+    questions: list[Question] = []
+
+    if has_interrupt:
+        payload = interrupts[0].value
+        questions = [Question.model_validate(q) for q in payload.get("questions", [])]
+        record.interrupt_id = str(uuid4())
+        status = RunStatus.AWAITING_INPUT
+    else:
+        record.interrupt_id = None
+        status = RunStatus(result.get("status", RunStatus.RUNNING.value))
+
+    metrics = MarketMetrics.model_validate(result["aggregate"]) if result.get("aggregate") else None
+    brief = MarketBrief.model_validate(result["brief"]) if result.get("brief") else None
+    warnings = [RunWarning.model_validate(w) for w in result.get("warnings", [])]
+    searches = [SearchAttempt.model_validate(s) for s in result.get("search_history", [])]
+
+    envelope = RunEnvelope(
+        thread_id=thread_id,
+        status=status,
+        phase=_derive_phase(result, has_interrupt),
+        interrupt_id=record.interrupt_id,
+        revision=record.revision,
+        questions=questions,
+        warnings=warnings,
+        assumptions=list(result.get("assumptions", [])),
+        metrics=metrics,
+        brief=brief,
+        search_history=searches,
+    )
+    record.last_envelope = envelope
+    return envelope
+
+
+def create_app(
+    *,
+    model_factory: Callable[[Settings], ScoutModelProtocol] | None = None,
+    search_client: AdzunaClient | None = None,
+    settings: Settings | None = None,
+) -> FastAPI:
+    """Create the FastAPI app backed by a single compiled StateGraph + InMemorySaver."""
+    cfg = settings or Settings.from_env()
+    model = model_factory(cfg) if model_factory else GeminiScoutModel(cfg.llm_model)
+    checkpointer = InMemorySaver()
+    graph = build_graph(model, checkpointer=checkpointer, settings=cfg, search_client=search_client)
+
+    records: dict[str, _ThreadRecord] = {}
+    idempotency_map: dict[str, str] = {}
+    registry_lock = threading.Lock()
+
+    app = FastAPI(title="TalentScout AI API", version="0.1.0")
+    cors_origins = [
+        o.strip()
+        for o in os.getenv(
+            "TALENT_SCOUT_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+        ).split(",")
+        if o.strip()
+    ]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    @app.post("/runs", response_model=RunEnvelope)
+    def start_run(body: StartRunRequest) -> RunEnvelope:
+        with registry_lock:
+            if body.idempotency_key and body.idempotency_key in idempotency_map:
+                existing_id = idempotency_map[body.idempotency_key]
+                existing_rec = records.get(existing_id)
+                if existing_rec and existing_rec.last_envelope:
+                    return existing_rec.last_envelope
+
+            thread_id = str(uuid4())
+            rec = _ThreadRecord(thread_id)
+            records[thread_id] = rec
+            if body.idempotency_key:
+                idempotency_map[body.idempotency_key] = thread_id
+
+        with rec.lock:
+            initial = create_initial_state(
+                body.raw_request,
+                run_id=thread_id,
+                structured_overrides=body.structured_overrides,
+            )
+            result = graph.invoke(initial, {"configurable": {"thread_id": thread_id}})
+            rec.revision += 1
+            return _envelope_from_result(thread_id, result, rec)
+
+    @app.post("/runs/{thread_id}/resume", response_model=RunEnvelope)
+    def resume_run(thread_id: str, body: ResumeRunRequest) -> RunEnvelope:
+        rec = records.get(thread_id)
+        if not rec:
+            raise HTTPException(
+                status_code=404,
+                detail=(
+                    "Run session not found or expired "
+                    "(in-memory checkpoints reset on server restart)."
+                ),
+            )
+
+        with rec.lock:
+            if body.revision != rec.revision:
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Stale revision {body.revision}; current revision is {rec.revision}.",
+                )
+            if rec.interrupt_id is None:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Run is not awaiting clarification input.",
+                )
+            if body.interrupt_id and body.interrupt_id != rec.interrupt_id:
+                raise HTTPException(status_code=409, detail="Stale or mismatched interrupt_id.")
+
+            resume_payload: dict[str, Any] = (
+                {"cancelled": True} if body.cancelled else dict(body.answers)
+            )
+            result = graph.invoke(
+                Command(resume=resume_payload),
+                {"configurable": {"thread_id": thread_id}},
+            )
+            rec.revision += 1
+            return _envelope_from_result(thread_id, result, rec)
+
+    @app.get("/runs/{thread_id}", response_model=RunEnvelope)
+    def get_run(thread_id: str) -> RunEnvelope:
+        rec = records.get(thread_id)
+        if not rec or not rec.last_envelope:
+            raise HTTPException(
+                status_code=404,
+                detail="Run session not found or expired.",
+            )
+        return rec.last_envelope
+
+    @app.get("/runs/{thread_id}/export")
+    def export_run(
+        thread_id: str,
+        format: Literal["json", "markdown"] = Query(default="json"),
+    ) -> Any:
+        rec = records.get(thread_id)
+        if not rec or not rec.last_envelope:
+            raise HTTPException(status_code=404, detail="Run session not found or expired.")
+        brief = rec.last_envelope.brief
+        if brief is None:
+            raise HTTPException(status_code=409, detail="Brief is not available yet for this run.")
+        if format == "markdown":
+            return PlainTextResponse(
+                render_brief_markdown(brief),
+                media_type="text/markdown; charset=utf-8",
+            )
+        return brief
+
+    return app
+
+
+def get_default_app() -> FastAPI:
+    return create_app()
+
