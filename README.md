@@ -8,25 +8,25 @@ TalentScout turns a free-text hiring request (e.g., `"Data Analyst, Bangalore"` 
 
 ```mermaid
 flowchart TD
-  A([START]) --> B[intake]
-  B --> C[assess_request]
-  C -->|ambiguous| D[clarify_interrupt]
+  A(["START"]) --> B["intake"]
+  B --> C["assess_request"]
+  C -->|"ambiguous"| D["clarify_interrupt"]
   D --> C
-  C -->|needs_input / cancelled| X[needs_input_stop]
-  C -->|clear| E[plan_search]
-  E --> F[agent_decide_tool]
-  F -->|valid tool call| G[execute_jobs_tool]
-  G --> H[normalize_dedupe_filter]
-  H --> I{enough / budget?}
-  I -->|more pages in round| F
-  I -->|too few & retry available| J[broaden_search]
+  C -->|"needs_input or cancelled"| X["needs_input_stop"]
+  C -->|"clear"| E["plan_search"]
+  E --> F["agent_decide_tool"]
+  F -->|"valid tool call"| G["execute_jobs_tool"]
+  G --> H["normalize_dedupe_filter"]
+  H --> I{"enough or budget?"}
+  I -->|"more pages in round"| F
+  I -->|"too few and retry available"| J["broaden_search"]
   J --> F
-  I -->|enough or exhausted| K[prepare_batches]
-  K --> L[analyze_batch]
-  L --> M[aggregate]
-  M --> N[generate_brief]
-  N --> O[validate_evidence_and_export]
-  O --> P([END])
+  I -->|"enough or exhausted"| K["prepare_batches"]
+  K --> L["analyze_batch"]
+  L --> M["aggregate"]
+  M --> N["generate_brief"]
+  N --> O["validate_evidence_and_export"]
+  O --> P(["END"])
   X --> P
 ```
 
