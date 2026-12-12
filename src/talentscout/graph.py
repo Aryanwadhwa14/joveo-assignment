@@ -7,6 +7,8 @@ from typing import Any
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.store.base import BaseStore
+from langgraph.store.memory import InMemoryStore
 
 from talentscout.config import Settings
 from talentscout.models import ScoutModelProtocol
@@ -49,12 +51,14 @@ def build_graph(
     model: ScoutModelProtocol,
     *,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    store: BaseStore | None = None,
     settings: Settings | None = None,
     search_client: AdzunaClient | None = None,
 ) -> Any:
-    """Compile the StateGraph with explicit conditional edges and checkpointer."""
+    """Compile the StateGraph with explicit conditional edges, checkpointer, and store."""
     cfg = settings or Settings.from_env()
     cp = checkpointer if checkpointer is not None else InMemorySaver()
+    mem_store = store if store is not None else InMemoryStore()
     client = search_client or AdzunaClient()
     search_tool = make_search_jobs_tool(client)
 
@@ -137,7 +141,7 @@ def build_graph(
     builder.add_edge("validate_evidence_and_export", END)
     builder.add_edge("needs_input_stop", END)
 
-    return builder.compile(checkpointer=cp)
+    return builder.compile(checkpointer=cp, store=mem_store)
 
 
 def render_graph_mermaid(compiled_graph: Any) -> str:

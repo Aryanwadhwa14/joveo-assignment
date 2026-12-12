@@ -138,6 +138,12 @@ class RunWarning(BaseModel):
     stage: str = Field(min_length=1, max_length=64)
 
 
+class UserPreferences(BaseModel):
+    currency: str | None = Field(default=None, max_length=8)
+    default_work_mode: WorkMode = WorkMode.UNSPECIFIED
+    preferred_location: str | None = Field(default=None, max_length=160)
+
+
 class SearchArgs(BaseModel):
     what: str = Field(min_length=1, max_length=160)
     where: str = Field(min_length=1, max_length=160)

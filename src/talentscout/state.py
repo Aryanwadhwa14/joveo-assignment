@@ -12,6 +12,7 @@ from talentscout.schemas import HiringRequest, RunStatus
 
 class TalentScoutState(TypedDict):
     run_id: str
+    user_id: str | None
     raw_request: str
     request: dict[str, Any]
     clarification_questions: list[dict[str, Any]]
@@ -50,11 +51,13 @@ def create_initial_state(
     structured_overrides: dict[str, Any] | None = None,
     started_at: str | None = None,
     require_plan_approval: bool = False,
+    user_id: str | None = None,
 ) -> TalentScoutState:
     """Build a complete, JSON-compatible initial graph state."""
     base_request = HiringRequest.model_validate(structured_overrides or {})
     return {
         "run_id": run_id or str(uuid4()),
+        "user_id": user_id.strip() if user_id and user_id.strip() else None,
         "raw_request": raw_request.strip(),
         "request": base_request.model_dump(mode="json"),
         "clarification_questions": [],

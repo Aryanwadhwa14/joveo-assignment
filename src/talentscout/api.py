@@ -12,12 +12,14 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
 from langgraph.types import Command
 from pydantic import BaseModel, Field
 
 from talentscout.config import Settings
 from talentscout.graph import build_graph
 from talentscout.models import GeminiScoutModel, ScoutModelProtocol
+from talentscout.nodes.intake import load_user_preferences, save_user_preferences
 from talentscout.renderers.markdown import render_brief_markdown
 from talentscout.schemas import (
     MarketBrief,
@@ -27,6 +29,7 @@ from talentscout.schemas import (
     RunWarning,
     SearchAttempt,
     SearchPlan,
+    UserPreferences,
 )
 from talentscout.state import create_initial_state
 from talentscout.tools.adzuna import AdzunaClient
@@ -37,6 +40,12 @@ class StartRunRequest(BaseModel):
     structured_overrides: dict[str, Any] | None = None
     idempotency_key: str | None = Field(default=None, max_length=128)
     require_plan_approval: bool = False
+    user_id: str | None = Field(default=None, max_length=64)
+
+
+class SavePreferencesRequest(BaseModel):
+    user_id: str = Field(min_length=1, max_length=64)
+    preferences: UserPreferences
 
 
 class ResumeRunRequest(BaseModel):
@@ -151,7 +160,14 @@ def create_app(
     cfg = settings or Settings.from_env()
     model = model_factory(cfg) if model_factory else GeminiScoutModel(cfg.llm_model)
     checkpointer = InMemorySaver()
-    graph = build_graph(model, checkpointer=checkpointer, settings=cfg, search_client=search_client)
+    store = InMemoryStore()
+    graph = build_graph(
+        model,
+        checkpointer=checkpointer,
+        store=store,
+        settings=cfg,
+        search_client=search_client,
+    )
 
     records: dict[str, _ThreadRecord] = {}
     idempotency_map: dict[str, str] = {}
@@ -177,6 +193,14 @@ def create_app(
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/preferences", response_model=UserPreferences)
+    def get_preferences(user_id: str = Query(min_length=1, max_length=64)) -> UserPreferences:
+        return load_user_preferences(store, user_id) or UserPreferences()
+
+    @app.put("/preferences", response_model=UserPreferences)
+    def put_preferences(body: SavePreferencesRequest) -> UserPreferences:
+        return save_user_preferences(store, body.user_id, body.preferences)
+
     @app.post("/runs", response_model=RunEnvelope)
     def start_run(body: StartRunRequest) -> RunEnvelope:
         with registry_lock:
@@ -198,6 +222,7 @@ def create_app(
                 run_id=thread_id,
                 structured_overrides=body.structured_overrides,
                 require_plan_approval=body.require_plan_approval,
+                user_id=body.user_id,
             )
             result = graph.invoke(initial, {"configurable": {"thread_id": thread_id}})
             rec.revision += 1
