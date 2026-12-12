@@ -22,6 +22,10 @@ class TalentScoutState(TypedDict):
     api_call_count: int
     round_call_count: int
     tool_messages: list[Any]
+    pending_tool_call: dict[str, Any] | None
+    pending_postings: list[dict[str, Any]]
+    no_progress_rounds: int
+    gather_stop_reason: str | None
     postings: dict[str, dict[str, Any]]
     relevance: dict[str, dict[str, Any]]
     relevant_ids: list[str]
@@ -57,6 +61,10 @@ def create_initial_state(
         "api_call_count": 0,
         "round_call_count": 0,
         "tool_messages": [],
+        "pending_tool_call": None,
+        "pending_postings": [],
+        "no_progress_rounds": 0,
+        "gather_stop_reason": None,
         "postings": {},
         "relevance": {},
         "relevant_ids": [],

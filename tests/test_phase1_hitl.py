@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import httpx
+from langchain_core.messages import AIMessage
+from langchain_core.tools import BaseTool
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -11,11 +14,15 @@ from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    Posting,
     Question,
+    RelevanceDecision,
     RunStatus,
+    SearchArgs,
     SearchPlan,
 )
 from talentscout.state import create_initial_state
+from talentscout.tools.adzuna import AdzunaClient
 
 
 class FakePhase1Model:
@@ -96,9 +103,62 @@ class FakePhase1Model:
             immutable_constraints=request.explicit_constraints,
         )
 
+    def decide_search_call(
+        self,
+        search_tool: BaseTool,
+        plan: SearchPlan,
+        candidate_args: list[SearchArgs],
+        history_summary: list[dict],
+    ) -> AIMessage:
+        return AIMessage(content="No further searches needed in Phase 1 test.")
+
+    def classify_relevance(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[RelevanceDecision]:
+        return []
+
+
+def _offline_empty_client() -> AdzunaClient:
+    transport = httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"count": 0, "results": []})
+    )
+    return AdzunaClient(
+        app_id="test-id",
+        app_key="test-key",
+        http_client=httpx.Client(transport=transport),
+        sleep_fn=lambda _: None,
+    )
+
+
+    def classify_relevance(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[RelevanceDecision]:
+        return []
+
+
+def _offline_empty_client() -> AdzunaClient:
+    transport = httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"count": 0, "results": []})
+    )
+    return AdzunaClient(
+        app_id="test-id",
+        app_key="test-key",
+        http_client=httpx.Client(transport=transport),
+        sleep_fn=lambda _: None,
+    )
+
 
 def test_clear_request_skips_interrupt_and_plans() -> None:
-    graph = build_graph(FakePhase1Model(), checkpointer=InMemorySaver(), settings=Settings())
+    graph = build_graph(
+        FakePhase1Model(),
+        checkpointer=InMemorySaver(),
+        settings=Settings(),
+        search_client=_offline_empty_client(),
+    )
     initial = create_initial_state("Data Analyst, Bangalore", run_id="run-clear-1")
     cfg = {"configurable": {"thread_id": "run-clear-1"}}
 
@@ -114,7 +174,12 @@ def test_clear_request_skips_interrupt_and_plans() -> None:
 
 
 def test_ambiguous_request_interrupts_and_resumes_same_thread() -> None:
-    graph = build_graph(FakePhase1Model(), checkpointer=InMemorySaver(), settings=Settings())
+    graph = build_graph(
+        FakePhase1Model(),
+        checkpointer=InMemorySaver(),
+        settings=Settings(),
+        search_client=_offline_empty_client(),
+    )
     initial = create_initial_state("Engineer, Texas", run_id="run-ambig-1")
     cfg = {"configurable": {"thread_id": "run-ambig-1"}}
 
@@ -161,7 +226,12 @@ def test_vague_answers_reask_then_stop_cleanly() -> None:
 
 
 def test_cancelled_run_stops_cleanly() -> None:
-    graph = build_graph(FakePhase1Model(), checkpointer=InMemorySaver(), settings=Settings())
+    graph = build_graph(
+        FakePhase1Model(),
+        checkpointer=InMemorySaver(),
+        settings=Settings(),
+        search_client=_offline_empty_client(),
+    )
     initial = create_initial_state("Engineer, Texas", run_id="run-cancel-1")
     cfg = {"configurable": {"thread_id": "run-cancel-1"}}
 
@@ -176,7 +246,12 @@ def test_cancelled_run_stops_cleanly() -> None:
 
 
 def test_separate_threads_are_isolated() -> None:
-    graph = build_graph(FakePhase1Model(), checkpointer=InMemorySaver(), settings=Settings())
+    graph = build_graph(
+        FakePhase1Model(),
+        checkpointer=InMemorySaver(),
+        settings=Settings(),
+        search_client=_offline_empty_client(),
+    )
 
     s_a = create_initial_state("Engineer, Texas", run_id="thread-a")
     s_b = create_initial_state("Data Analyst, Bangalore", run_id="thread-b")
@@ -198,7 +273,12 @@ def test_separate_threads_are_isolated() -> None:
 
 
 def test_mermaid_visualization_contains_core_nodes() -> None:
-    graph = build_graph(FakePhase1Model(), checkpointer=InMemorySaver(), settings=Settings())
+    graph = build_graph(
+        FakePhase1Model(),
+        checkpointer=InMemorySaver(),
+        settings=Settings(),
+        search_client=_offline_empty_client(),
+    )
     mermaid = render_graph_mermaid(graph)
     for node_name in (
         "intake",

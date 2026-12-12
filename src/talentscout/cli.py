@@ -7,6 +7,8 @@ import json
 import sys
 from typing import Any
 
+from langchain_core.messages import AIMessage
+from langchain_core.tools import BaseTool
 from langgraph.types import Command
 
 from talentscout.config import Settings
@@ -16,7 +18,10 @@ from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    Posting,
     Question,
+    RelevanceDecision,
+    SearchArgs,
     SearchPlan,
 )
 from talentscout.state import create_initial_state
@@ -96,6 +101,41 @@ class _DemoOfflineModel:
             sufficiency_threshold=settings.min_relevant,
             immutable_constraints=request.explicit_constraints,
         )
+
+    def decide_search_call(
+        self,
+        search_tool: BaseTool,
+        plan: SearchPlan,
+        candidate_args: list[SearchArgs],
+        history_summary: list[dict[str, Any]],
+    ) -> AIMessage:
+        first = candidate_args[0]
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": search_tool.name,
+                    "args": first.model_dump(mode="json"),
+                    "id": f"demo_call_{len(history_summary) + 1}",
+                    "type": "tool_call",
+                }
+            ],
+        )
+
+    def classify_relevance(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[RelevanceDecision]:
+        return [
+            RelevanceDecision(
+                posting_id=p.canonical_id,
+                label="relevant",
+                reason="Offline demo match.",
+                scope_match=True,
+            )
+            for p in postings
+        ]
 
 
 def run_interactive(

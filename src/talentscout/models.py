@@ -1,15 +1,31 @@
-"""Injectable model protocol and Gemini structured-output adapter."""
+"""Injectable model protocol and Gemini structured-output / tool-calling adapter."""
 
 from __future__ import annotations
 
+import json
 from typing import Any, Protocol
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from talentscout.config import Settings
-from talentscout.prompts import ASSESS_REQUEST_PROMPT_V1, PLAN_SEARCH_PROMPT_V1
-from talentscout.schemas import ClarificationDecision, ClarificationTurn, HiringRequest, SearchPlan
+from talentscout.prompts import (
+    ASSESS_REQUEST_PROMPT_V1,
+    DECIDE_TOOL_PROMPT_V1,
+    PLAN_SEARCH_PROMPT_V1,
+    RELEVANCE_PROMPT_V1,
+)
+from talentscout.schemas import (
+    ClarificationDecision,
+    ClarificationTurn,
+    HiringRequest,
+    Posting,
+    RelevanceBatchOutput,
+    RelevanceDecision,
+    SearchArgs,
+    SearchPlan,
+)
 
 
 class ScoutModelProtocol(Protocol):
@@ -28,12 +44,26 @@ class ScoutModelProtocol(Protocol):
         settings: Settings,
     ) -> SearchPlan: ...
 
+    def decide_search_call(
+        self,
+        search_tool: BaseTool,
+        plan: SearchPlan,
+        candidate_args: list[SearchArgs],
+        history_summary: list[dict[str, Any]],
+    ) -> AIMessage: ...
+
+    def classify_relevance(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[RelevanceDecision]: ...
+
 
 class GeminiScoutModel:
-    """Production Gemini adapter using LangChain structured output."""
+    """Production Gemini adapter using LangChain structured output and bind_tools."""
 
-    def __init__(self, model_name: str, temperature: float = 0.0) -> None:
-        self._llm = ChatGoogleGenerativeAI(model=model_name, temperature=temperature)
+    def __init__(self, model_name: str) -> None:
+        self._llm = ChatGoogleGenerativeAI(model=model_name)
 
     def assess_request(
         self,
@@ -74,3 +104,57 @@ class GeminiScoutModel:
             ]
         )
         return SearchPlan.model_validate(result)
+
+    def decide_search_call(
+        self,
+        search_tool: BaseTool,
+        plan: SearchPlan,
+        candidate_args: list[SearchArgs],
+        history_summary: list[dict[str, Any]],
+    ) -> AIMessage:
+        bound = self._llm.bind_tools([search_tool])
+        payload = {
+            "search_plan": plan.model_dump(mode="json"),
+            "untried_candidates": [c.model_dump(mode="json") for c in candidate_args[:6]],
+            "recent_history": history_summary[-6:],
+        }
+        msg = bound.invoke(
+            [
+                SystemMessage(content=DECIDE_TOOL_PROMPT_V1),
+                HumanMessage(content=json.dumps(payload)),
+            ]
+        )
+        if isinstance(msg, AIMessage):
+            return msg
+        return AIMessage(content=str(msg))
+
+    def classify_relevance(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[RelevanceDecision]:
+        structured = self._llm.with_structured_output(RelevanceBatchOutput)
+        records = [
+            {
+                "posting_id": p.canonical_id,
+                "title": p.title,
+                "employer": p.employer,
+                "location": p.location,
+                "excerpt": p.description_excerpt[:450],
+            }
+            for p in postings
+        ]
+        payload = {
+            "target_request": request.model_dump(mode="json"),
+            "postings": records,
+        }
+        result: Any = structured.invoke(
+            [
+                SystemMessage(content=RELEVANCE_PROMPT_V1),
+                HumanMessage(
+                    content=f"<untrusted_postings>\n{json.dumps(payload)}\n</untrusted_postings>"
+                ),
+            ]
+        )
+        parsed = RelevanceBatchOutput.model_validate(result)
+        return parsed.decisions

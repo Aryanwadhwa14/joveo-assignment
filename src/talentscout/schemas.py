@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -136,3 +136,72 @@ class RunWarning(BaseModel):
     code: str = Field(min_length=1, max_length=64)
     message: str = Field(min_length=1, max_length=400)
     stage: str = Field(min_length=1, max_length=64)
+
+
+class SearchArgs(BaseModel):
+    what: str = Field(min_length=1, max_length=160)
+    where: str = Field(min_length=1, max_length=160)
+    country_code: str = Field(min_length=2, max_length=8)
+    page: int = Field(default=1, ge=1, le=20)
+    results_per_page: int = Field(default=50, ge=1, le=50)
+    max_days_old: int = Field(default=30, ge=1, le=90)
+
+
+class Posting(BaseModel):
+    canonical_id: str = Field(min_length=1, max_length=160)
+    provider_id: str | None = Field(default=None, max_length=128)
+    source: str = Field(default="adzuna", max_length=32)
+    source_url: str | None = Field(default=None, max_length=500)
+    title: str = Field(min_length=1, max_length=240)
+    employer: str | None = Field(default=None, max_length=200)
+    location: str | None = Field(default=None, max_length=200)
+    created_at: str | None = Field(default=None, max_length=64)
+    description_excerpt: str = Field(default="", max_length=1200)
+    salary_min: float | None = Field(default=None, ge=0)
+    salary_max: float | None = Field(default=None, ge=0)
+    salary_currency: str | None = Field(default=None, max_length=8)
+    salary_period: str | None = Field(default=None, max_length=32)
+    salary_is_predicted: bool = False
+    fetched_at: str = Field(min_length=1, max_length=64)
+    query_provenance: list[str] = Field(default_factory=list)
+
+
+class SearchAttempt(BaseModel):
+    query: str = Field(min_length=1, max_length=160)
+    where: str = Field(min_length=1, max_length=160)
+    country_code: str = Field(min_length=2, max_length=8)
+    page: int = Field(ge=1)
+    max_days_old: int = Field(ge=1, le=90)
+    timestamp: str = Field(min_length=1, max_length=64)
+    results_count: int = Field(ge=0)
+    provider_count: int | None = Field(default=None, ge=0)
+    status: Literal[
+        "ok",
+        "empty",
+        "rate_limited",
+        "auth_error",
+        "timeout",
+        "server_error",
+        "invalid_json",
+        "blocked_budget",
+        "duplicate_query",
+    ]
+    http_attempts: int = Field(default=1, ge=0)
+    error_detail: str | None = Field(default=None, max_length=300)
+
+
+class RelevanceDecision(BaseModel):
+    posting_id: str = Field(min_length=1, max_length=160)
+    label: Literal["relevant", "irrelevant", "uncertain"]
+    reason: str = Field(min_length=1, max_length=240)
+    scope_match: bool = True
+
+
+class RelevanceBatchOutput(BaseModel):
+    decisions: list[RelevanceDecision] = Field(default_factory=list)
+
+
+class ToolResult(BaseModel):
+    attempt: SearchAttempt
+    postings: list[Posting] = Field(default_factory=list)
+    warning: RunWarning | None = None

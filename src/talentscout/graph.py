@@ -16,9 +16,18 @@ from talentscout.nodes.clarify import (
     needs_input_stop_node,
     route_after_assess,
 )
+from talentscout.nodes.gather import (
+    make_agent_decide_tool_node,
+    make_broaden_search_node,
+    make_execute_jobs_tool_node,
+    make_normalize_dedupe_filter_node,
+    make_route_after_filter,
+    route_after_decide,
+)
 from talentscout.nodes.intake import intake_node
 from talentscout.nodes.plan import make_plan_search_node
 from talentscout.state import TalentScoutState
+from talentscout.tools.adzuna import AdzunaClient, make_search_jobs_tool
 
 
 def build_graph(
@@ -26,10 +35,13 @@ def build_graph(
     *,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     settings: Settings | None = None,
+    search_client: AdzunaClient | None = None,
 ) -> Any:
-    """Compile the Phase 1 StateGraph with explicit conditional edges and checkpointer."""
+    """Compile the StateGraph with explicit conditional edges and checkpointer."""
     cfg = settings or Settings.from_env()
     cp = checkpointer if checkpointer is not None else InMemorySaver()
+    client = search_client or AdzunaClient()
+    search_tool = make_search_jobs_tool(client)
 
     builder = StateGraph(TalentScoutState)
     builder.add_node("intake", intake_node)
@@ -37,6 +49,10 @@ def build_graph(
     builder.add_node("clarify_interrupt", clarify_interrupt_node)
     builder.add_node("needs_input_stop", needs_input_stop_node)
     builder.add_node("plan_search", make_plan_search_node(model, cfg))
+    builder.add_node("agent_decide_tool", make_agent_decide_tool_node(model, search_tool, cfg))
+    builder.add_node("execute_jobs_tool", make_execute_jobs_tool_node(search_tool))
+    builder.add_node("normalize_dedupe_filter", make_normalize_dedupe_filter_node(model, cfg))
+    builder.add_node("broaden_search", make_broaden_search_node(cfg))
 
     builder.add_edge(START, "intake")
     builder.add_edge("intake", "assess_request")
@@ -50,7 +66,26 @@ def build_graph(
         },
     )
     builder.add_edge("clarify_interrupt", "assess_request")
-    builder.add_edge("plan_search", END)
+    builder.add_edge("plan_search", "agent_decide_tool")
+    builder.add_conditional_edges(
+        "agent_decide_tool",
+        route_after_decide,
+        {
+            "execute": "execute_jobs_tool",
+            "check_sufficiency": "normalize_dedupe_filter",
+        },
+    )
+    builder.add_edge("execute_jobs_tool", "normalize_dedupe_filter")
+    builder.add_conditional_edges(
+        "normalize_dedupe_filter",
+        make_route_after_filter(cfg),
+        {
+            "more": "agent_decide_tool",
+            "broaden": "broaden_search",
+            "done": END,
+        },
+    )
+    builder.add_edge("broaden_search", "agent_decide_tool")
     builder.add_edge("needs_input_stop", END)
 
     return builder.compile(checkpointer=cp)

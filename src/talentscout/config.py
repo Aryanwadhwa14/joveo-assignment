@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 
 def _int_env(name: str, default: int) -> int:
@@ -19,7 +19,7 @@ def _int_env(name: str, default: int) -> int:
 class Settings:
     """Runtime settings and collection budgets. Never store secrets in repr."""
 
-    llm_model: str = "gemini-2.5-flash"
+    llm_model: str = "gemini-3.5-flash-lite"
     search_window_days: int = 30
     target_ads: int = 100
     min_relevant: int = 30
@@ -32,9 +32,10 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
-        load_dotenv(override=False)
+        load_dotenv(find_dotenv(usecwd=True), override=False)
         return cls(
-            llm_model=os.getenv("LLM_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
+            llm_model=os.getenv("LLM_MODEL", "gemini-3.5-flash-lite").strip()
+            or "gemini-3.5-flash-lite",
             search_window_days=_int_env("TALENT_SCOUT_SEARCH_WINDOW_DAYS", 30),
             target_ads=_int_env("TALENT_SCOUT_TARGET_ADS", 100),
             min_relevant=_int_env("TALENT_SCOUT_MIN_RELEVANT", 30),
