@@ -1,0 +1,26 @@
+[
+  {
+    "round": 1,
+    "questions": [
+      {
+        "id": "q1",
+        "prompt": "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)?",
+        "field": "role",
+        "required": true,
+        "choices": []
+      },
+      {
+        "id": "q2",
+        "prompt": "Which city in Texas would you like to target?",
+        "field": "city",
+        "required": true,
+        "choices": []
+      }
+    ],
+    "answers": {
+      "q1": "Software Engineer",
+      "q2": "Austin"
+    },
+    "vague_reason": null
+  }
+]

@@ -1,8 +1,22 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 5 — Minimal Polished Web UI (Complete, awaiting review before Phase 6)
+- **Phase:** Phase 6 — Final Deliverables and Rehearsal (Complete)
 - **Date:** 2026-12-13
+
+## Phase 6 Completed Tasks & Files Changed
+- `samples/clear/`: Genuine live run (`Data Analyst, Bangalore`, `gemini-3.5-flash-lite` + Adzuna `in`) saved `brief.json`, `brief.md`, `questions.json`, `run_metadata.json` (`status=complete`, `relevant=41`, `outlook=Competitive`).
+- `samples/ambiguous/`: Genuine live HITL run (`Engineer, Texas` → `interrupt()` → `Command(resume=...)` to `Software Engineer, Austin`, Adzuna `us`) saved `brief.json`, `brief.md`, `questions.json`, `run_metadata.json` (`status=complete`, `relevant=11`, `outlook=Competitive`).
+- `README.md`: Setup (`uv sync --extra dev`), Mermaid architecture diagram, tested versions, CLI & Web UI commands, test/lint gates, sample run summary, known limitations, and Adzuna attribution.
+- `docs/writeup.md` & `.gitignore`: One-page architecture, HITL node-replay safety, failure modes/guardrails, and next steps; `.gitignore` updated to track `docs/writeup.md` while keeping confidential planning docs/PDFs ignored.
+
+## Verification Results (Phase 6)
+- `ruff check src tests`: `All checks passed!` (0 errors).
+- `pytest -v` (offline): `20 passed, 1 skipped in 9.48s`.
+- `RUN_LIVE_SMOKE=1 pytest tests/test_live_smoke.py -v`: `1 passed in 1.38s`.
+- `npm --prefix frontend run typecheck` / `lint` / `build`: 0 errors, 0 warnings, production build succeeded.
+- Secret scan: `SECRET_SCAN_HITS: []`.
+- Deslop (`node .tools/deslop/bin/deslop.js -b assessment-base -j`): verified on final Phase 6 commit.
 
 ## Phase 5 Completed Tasks & Files Changed
 - `src/talentscout/api.py`: Thin FastAPI adapter (`GET /health`, `POST /runs`, `POST /runs/{id}/resume`, `GET /runs/{id}`, `GET /runs/{id}/export?format=json|markdown`) with single compiled `StateGraph` + `InMemorySaver`, per-thread locks, idempotency key support, and `409` stale revision / `interrupt_id` guards.
@@ -70,5 +84,5 @@
 1. **Chrome DevTools (`DevToolsActivePort`):** Needed in Phase 5 for live `getComputedStyle` & desktop/mobile screenshot verification.
 
 ## Next Tasks
-- Await user review of Phase 4.
-- Begin **Phase 6 — Final deliverables and rehearsal** (run two genuine live samples: clear + ambiguous HITL; save `samples/clear/*` and `samples/ambiguous/*` permitted metadata; write `README.md` and `docs/writeup.md`; final clean-clone & Deslop & secret-scan gates).
+- Record your 2–3 minute walkthrough video (0:00 problem, 0:20 graph/state, 0:50 ambiguous pause/resume, 1:30 real data/evidence/brief, 2:10 limits/tests & next steps).
+- Push to a public GitHub repository when ready and submit the repo link, `docs/writeup.md`, and demo recording.

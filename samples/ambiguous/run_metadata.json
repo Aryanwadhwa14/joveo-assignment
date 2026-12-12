@@ -1,0 +1,52 @@
+{
+  "run_id": "sample-ambig-live",
+  "status": "complete",
+  "started_at": "2026-12-12T20:55:14.734089+00:00",
+  "raw_request": "Engineer, Texas",
+  "request": {
+    "role": "Software Engineer",
+    "city": "Austin",
+    "region": "Texas",
+    "country": "United States",
+    "country_code": "us",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": "USD",
+    "explicit_constraints": []
+  },
+  "clarification_round": 1,
+  "broadening_count": 0,
+  "api_call_count": 2,
+  "search_history": [
+    {
+      "query": "Software Engineer",
+      "where": "Austin, Texas",
+      "country_code": "us",
+      "page": 1,
+      "max_days_old": 30,
+      "timestamp": "2026-12-12T20:55:18.581570+00:00",
+      "results_count": 50,
+      "provider_count": 1052,
+      "status": "ok",
+      "http_attempts": 1,
+      "error_detail": null
+    },
+    {
+      "query": "Software Developer",
+      "where": "Austin, Texas",
+      "country_code": "us",
+      "page": 1,
+      "max_days_old": 30,
+      "timestamp": "2026-12-12T20:55:22.449354+00:00",
+      "results_count": 50,
+      "provider_count": 953,
+      "status": "ok",
+      "http_attempts": 1,
+      "error_detail": null
+    }
+  ],
+  "assumptions": [
+    "Search window=30d, target=30, sufficiency=15"
+  ],
+  "warnings": []
+}

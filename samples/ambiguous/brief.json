@@ -1,0 +1,250 @@
+{
+  "scope": "Software Engineer, Austin, Texas, United States",
+  "generated_at": "2026-12-12T20:55:32.744801+00:00",
+  "summary": "This talent brief analyzes 11 relevant job postings for Software Engineers in Austin, Texas. Findings indicate limited active listings with disclosed compensation data available for a portion of the sample.",
+  "insights": [
+    {
+      "metric_key": "demand",
+      "finding": "Observed 11 relevant job postings across 9 distinct employers in the Austin market.",
+      "confidence": "Low",
+      "evidence_count": 11,
+      "evidence_ids": [
+        "adzuna:5996272974",
+        "adzuna:5996272946",
+        "adzuna:5975947797",
+        "adzuna:5994422570",
+        "adzuna:5993738720",
+        "adzuna:5964988857",
+        "adzuna:5980531765",
+        "adzuna:5966895741",
+        "adzuna:5968756436",
+        "adzuna:5992379691",
+        "adzuna:5981041986"
+      ],
+      "caveat": "Based on a small sample size of 11 analyzed postings."
+    },
+    {
+      "metric_key": "compensation",
+      "finding": "Compensation data was available for 5 postings, showing a median of 188000.0 USD.",
+      "confidence": "Low",
+      "evidence_count": 5,
+      "evidence_ids": [
+        "adzuna:5996272974",
+        "adzuna:5996272946",
+        "adzuna:5975947797",
+        "adzuna:5994422570",
+        "adzuna:5968756436"
+      ],
+      "caveat": "Disclosure coverage is limited to 45.45 percent of the analyzed sample."
+    },
+    {
+      "metric_key": "skills",
+      "finding": "TypeScript was the most frequently identified skill appearing in 2 postings.",
+      "confidence": "Low",
+      "evidence_count": 2,
+      "evidence_ids": [
+        "adzuna:5975947797",
+        "adzuna:5992379691"
+      ],
+      "caveat": "Skill frequencies are drawn from a limited set of analyzed job descriptions."
+    }
+  ],
+  "recommendations": {
+    "title": "Software Engineer",
+    "salary_band": {
+      "q1": 150000.0,
+      "median": 188000.0,
+      "q3": 200000.0,
+      "currency": "USD",
+      "period": "yearly"
+    },
+    "currency": "USD",
+    "period": "yearly",
+    "top_skills": [
+      "TypeScript",
+      "Python",
+      "C++",
+      "Rust",
+      "DevOps",
+      "Full-Stack",
+      "Linux",
+      "CI",
+      "Algorithms",
+      "Data Structure"
+    ],
+    "rationale": "The recommendations align with observed market pay and skill mentions from the 11 analyzed job postings in Austin, Texas."
+  },
+  "outlook": {
+    "label": "Competitive",
+    "reason": "Default Competitive outlook with uncertainty (relevant sample=11, status=complete). Job postings reflect employer demand only and cannot establish candidate supply.",
+    "confidence": "Low"
+  },
+  "run_notes": {
+    "questions_answers": [
+      {
+        "round": 1,
+        "questions": [
+          "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)?",
+          "Which city in Texas would you like to target?"
+        ],
+        "answers": {
+          "q1": "Software Engineer",
+          "q2": "Austin"
+        }
+      }
+    ],
+    "counts": {
+      "raw_fetched": 100,
+      "deduped": 60,
+      "relevant": 11,
+      "analyzed": 11,
+      "failed_analysis": 0,
+      "disclosed_pay": 5,
+      "usable_pay": 5
+    },
+    "dates": {
+      "started_at": "2026-12-12T20:55:14.734089+00:00",
+      "known_dates": 11,
+      "recent_14d": 5
+    },
+    "searches": [
+      {
+        "query": "Software Engineer",
+        "where": "Austin, Texas",
+        "country_code": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "timestamp": "2026-12-12T20:55:18.581570+00:00",
+        "results_count": 50,
+        "provider_count": 1052,
+        "status": "ok",
+        "http_attempts": 1,
+        "error_detail": null
+      },
+      {
+        "query": "Software Developer",
+        "where": "Austin, Texas",
+        "country_code": "us",
+        "page": 1,
+        "max_days_old": 30,
+        "timestamp": "2026-12-12T20:55:22.449354+00:00",
+        "results_count": 50,
+        "provider_count": 953,
+        "status": "ok",
+        "http_attempts": 1,
+        "error_detail": null
+      }
+    ],
+    "assumptions": [
+      "Search window=30d, target=30, sufficiency=15"
+    ],
+    "warnings": [],
+    "limitations": [
+      "Observed demand reflects unique relevant job ads in the fetched sample, not total market vacancies.",
+      "Job postings cannot measure candidate supply or actual time-to-hire."
+    ]
+  },
+  "source_index": [
+    {
+      "canonical_id": "adzuna:5996272974",
+      "title": "Confluent - Staff Software Engineer - Infrastructure",
+      "employer": "IBM",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5996272974?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3",
+      "created_at": "2026-12-09T12:05:45Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5996272946",
+      "title": "Confluent Senior Software Engineer II, Secure Compute",
+      "employer": "IBM",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5996272946?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=94B383DE8325A9C39CCF333A8B7EE119C0489865",
+      "created_at": "2026-12-09T12:05:44Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5975947797",
+      "title": "Software Engineer",
+      "employer": "Jobot",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5975947797?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB",
+      "created_at": "2026-11-23T03:56:45Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5994422570",
+      "title": "Principal Software Engineer",
+      "employer": "Jobot",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5994422570?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=63B44792F286656440A774E891C2791392ECF23C",
+      "created_at": "2026-12-08T05:28:05Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5993738720",
+      "title": "Software Engineer (part-time work from home) - AI Trainer",
+      "employer": "DataAnnotation",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5993738720?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=25AEBC1CB77F9AD1AB84A5E55FFD366F4658AA9E",
+      "created_at": "2026-12-07T17:47:36Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5964988857",
+      "title": "Software Engineer",
+      "employer": "h2o.ai",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5964988857?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-13T17:25:12Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5980531765",
+      "title": "Software Engineer",
+      "employer": "webAI",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5980531765?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9",
+      "created_at": "2026-11-27T04:02:14Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5966895741",
+      "title": "Software Engineer",
+      "employer": "Sustainment",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5966895741?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-15T08:44:28Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5968756436",
+      "title": "Software Engineer",
+      "employer": "Legible Policy",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5968756436?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-17T02:09:30Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5992379691",
+      "title": "Software Engineer",
+      "employer": "Wert Group",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5992379691?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-06T08:17:20Z",
+      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5981041986",
+      "title": "Software Developer",
+      "employer": "Experis",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5981041986?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-27T14:20:52Z",
+      "fetched_at": "2026-12-12T20:55:22.449354+00:00"
+    }
+  ],
+  "is_degraded": false,
+  "attribution": "Job listings sourced via Adzuna API."
+}

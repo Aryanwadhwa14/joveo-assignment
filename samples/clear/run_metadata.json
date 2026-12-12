@@ -1,0 +1,39 @@
+{
+  "run_id": "sample-clear-live",
+  "status": "complete",
+  "started_at": "2026-12-12T20:54:47.187555+00:00",
+  "raw_request": "Data Analyst, Bangalore",
+  "request": {
+    "role": "Data Analyst",
+    "city": "Bangalore",
+    "region": null,
+    "country": "India",
+    "country_code": "in",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": "INR",
+    "explicit_constraints": []
+  },
+  "clarification_round": 0,
+  "broadening_count": 0,
+  "api_call_count": 1,
+  "search_history": [
+    {
+      "query": "Data Analyst",
+      "where": "Bangalore",
+      "country_code": "in",
+      "page": 1,
+      "max_days_old": 30,
+      "timestamp": "2026-12-12T20:54:49.806323+00:00",
+      "results_count": 50,
+      "provider_count": 213,
+      "status": "ok",
+      "http_attempts": 1,
+      "error_detail": null
+    }
+  ],
+  "assumptions": [
+    "Search window=30d, target=30, sufficiency=15"
+  ],
+  "warnings": []
+}

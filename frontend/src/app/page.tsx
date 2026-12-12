@@ -117,8 +117,8 @@ export default function HomePage() {
       </main>
 
       <footer className={styles.footer}>
-        <span>TalentScout AI · LangGraph + Next.js</span>
-        <span>Job listings sourced via Adzuna API · <Link href="/scout">Open workspace</Link></span>
+        <span>TalentScout AI</span>
+        <span>Job Market Research</span>
       </footer>
     </>
   );

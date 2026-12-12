@@ -1,7 +1,8 @@
 .env
 .env.local
 .env.*.local
-docs/
+docs/*
+!docs/writeup.md
 .venv/
 .tools/
 __pycache__/
