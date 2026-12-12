@@ -112,4 +112,3 @@ def test_graph_separates_checkpointer_and_store() -> None:
     )
     assert res["request"]["currency"] == "CAD"
     assert load_user_preferences(store, "u1").currency == "CAD"  # type: ignore[union-attr]
-

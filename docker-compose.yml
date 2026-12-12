@@ -1,0 +1,27 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      - TALENT_SCOUT_CORS_ORIGINS=http://localhost:3000
+      - TALENT_SCOUT_RATE_LIMIT_PER_MIN=20
+      - TALENT_SCOUT_MAX_CONCURRENT_RUNS=4
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        TALENTSCOUT_API_ORIGIN: http://backend:8000
+    environment:
+      - TALENTSCOUT_API_ORIGIN=http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+

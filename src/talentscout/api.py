@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import os
 import threading
+import time
+from collections import defaultdict, deque
 from collections.abc import Callable
 from typing import Any, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from langgraph.checkpoint.memory import InMemorySaver
@@ -150,11 +152,35 @@ def _envelope_from_result(
     return envelope
 
 
+class _SlidingWindowLimiter:
+    """Thread-safe per-client sliding-window rate limiter."""
+
+    def __init__(self, max_requests: int, window_seconds: int = 60) -> None:
+        self._max = max(1, max_requests)
+        self._window = window_seconds
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def allow(self, key: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            q = self._hits[key]
+            cutoff = now - self._window
+            while q and q[0] < cutoff:
+                q.popleft()
+            if len(q) >= self._max:
+                return False
+            q.append(now)
+            return True
+
+
 def create_app(
     *,
     model_factory: Callable[[Settings], ScoutModelProtocol] | None = None,
     search_client: AdzunaClient | None = None,
     settings: Settings | None = None,
+    rate_limit_per_min: int | None = None,
+    max_concurrent_runs: int | None = None,
 ) -> FastAPI:
     """Create the FastAPI app backed by a single compiled StateGraph + InMemorySaver."""
     cfg = settings or Settings.from_env()
@@ -172,6 +198,18 @@ def create_app(
     records: dict[str, _ThreadRecord] = {}
     idempotency_map: dict[str, str] = {}
     registry_lock = threading.Lock()
+    limit_rpm = (
+        rate_limit_per_min
+        if rate_limit_per_min is not None
+        else int(os.getenv("TALENT_SCOUT_RATE_LIMIT_PER_MIN", "20"))
+    )
+    max_conc = (
+        max_concurrent_runs
+        if max_concurrent_runs is not None
+        else int(os.getenv("TALENT_SCOUT_MAX_CONCURRENT_RUNS", "4"))
+    )
+    limiter = _SlidingWindowLimiter(limit_rpm)
+    run_semaphore = threading.Semaphore(max(1, max_conc))
 
     app = FastAPI(title="TalentScout AI API", version="0.1.0")
     cors_origins = [
@@ -201,8 +239,17 @@ def create_app(
     def put_preferences(body: SavePreferencesRequest) -> UserPreferences:
         return save_user_preferences(store, body.user_id, body.preferences)
 
+    def _enforce_rate_limit(req: Request) -> None:
+        client_host = req.client.host if req.client else "unknown"
+        if not limiter.allow(client_host):
+            raise HTTPException(
+                status_code=429,
+                detail="Rate limit exceeded; please retry after a short pause.",
+            )
+
     @app.post("/runs", response_model=RunEnvelope)
-    def start_run(body: StartRunRequest) -> RunEnvelope:
+    def start_run(body: StartRunRequest, request: Request) -> RunEnvelope:
+        _enforce_rate_limit(request)
         with registry_lock:
             if body.idempotency_key and body.idempotency_key in idempotency_map:
                 existing_id = idempotency_map[body.idempotency_key]
@@ -210,26 +257,42 @@ def create_app(
                 if existing_rec and existing_rec.last_envelope:
                     return existing_rec.last_envelope
 
-            thread_id = str(uuid4())
-            rec = _ThreadRecord(thread_id)
-            records[thread_id] = rec
-            if body.idempotency_key:
-                idempotency_map[body.idempotency_key] = thread_id
-
-        with rec.lock:
-            initial = create_initial_state(
-                body.raw_request,
-                run_id=thread_id,
-                structured_overrides=body.structured_overrides,
-                require_plan_approval=body.require_plan_approval,
-                user_id=body.user_id,
+        if not run_semaphore.acquire(blocking=False):
+            raise HTTPException(
+                status_code=429,
+                detail="Server busy processing concurrent research runs; try again shortly.",
             )
-            result = graph.invoke(initial, {"configurable": {"thread_id": thread_id}})
-            rec.revision += 1
-            return _envelope_from_result(thread_id, result, rec)
+        try:
+            with registry_lock:
+                if body.idempotency_key and body.idempotency_key in idempotency_map:
+                    existing_id = idempotency_map[body.idempotency_key]
+                    existing_rec = records.get(existing_id)
+                    if existing_rec and existing_rec.last_envelope:
+                        return existing_rec.last_envelope
+
+                thread_id = str(uuid4())
+                rec = _ThreadRecord(thread_id)
+                records[thread_id] = rec
+                if body.idempotency_key:
+                    idempotency_map[body.idempotency_key] = thread_id
+
+            with rec.lock:
+                initial = create_initial_state(
+                    body.raw_request,
+                    run_id=thread_id,
+                    structured_overrides=body.structured_overrides,
+                    require_plan_approval=body.require_plan_approval,
+                    user_id=body.user_id,
+                )
+                result = graph.invoke(initial, {"configurable": {"thread_id": thread_id}})
+                rec.revision += 1
+                return _envelope_from_result(thread_id, result, rec)
+        finally:
+            run_semaphore.release()
 
     @app.post("/runs/{thread_id}/resume", response_model=RunEnvelope)
-    def resume_run(thread_id: str, body: ResumeRunRequest) -> RunEnvelope:
+    def resume_run(thread_id: str, body: ResumeRunRequest, request: Request) -> RunEnvelope:
+        _enforce_rate_limit(request)
         rec = records.get(thread_id)
         if not rec:
             raise HTTPException(
@@ -240,32 +303,43 @@ def create_app(
                 ),
             )
 
-        with rec.lock:
-            if body.revision != rec.revision:
-                raise HTTPException(
-                    status_code=409,
-                    detail=f"Stale revision {body.revision}; current revision is {rec.revision}.",
-                )
-            if rec.interrupt_id is None:
-                raise HTTPException(
-                    status_code=409,
-                    detail="Run is not awaiting clarification input.",
-                )
-            if body.interrupt_id and body.interrupt_id != rec.interrupt_id:
-                raise HTTPException(status_code=409, detail="Stale or mismatched interrupt_id.")
-
-            if body.cancelled:
-                resume_payload: dict[str, Any] = {"cancelled": True}
-            elif body.plan_decision is not None:
-                resume_payload = dict(body.plan_decision)
-            else:
-                resume_payload = dict(body.answers)
-            result = graph.invoke(
-                Command(resume=resume_payload),
-                {"configurable": {"thread_id": thread_id}},
+        if not run_semaphore.acquire(blocking=False):
+            raise HTTPException(
+                status_code=429,
+                detail="Server busy processing concurrent research runs; try again shortly.",
             )
-            rec.revision += 1
-            return _envelope_from_result(thread_id, result, rec)
+        try:
+            with rec.lock:
+                if body.revision != rec.revision:
+                    raise HTTPException(
+                        status_code=409,
+                        detail=(
+                            f"Stale revision {body.revision}; "
+                            f"current revision is {rec.revision}."
+                        ),
+                    )
+                if rec.interrupt_id is None:
+                    raise HTTPException(
+                        status_code=409,
+                        detail="Run is not awaiting clarification input.",
+                    )
+                if body.interrupt_id and body.interrupt_id != rec.interrupt_id:
+                    raise HTTPException(status_code=409, detail="Stale or mismatched interrupt_id.")
+
+                if body.cancelled:
+                    resume_payload: dict[str, Any] = {"cancelled": True}
+                elif body.plan_decision is not None:
+                    resume_payload = dict(body.plan_decision)
+                else:
+                    resume_payload = dict(body.answers)
+                result = graph.invoke(
+                    Command(resume=resume_payload),
+                    {"configurable": {"thread_id": thread_id}},
+                )
+                rec.revision += 1
+                return _envelope_from_result(thread_id, result, rec)
+        finally:
+            run_semaphore.release()
 
     @app.get("/runs/{thread_id}", response_model=RunEnvelope)
     def get_run(thread_id: str) -> RunEnvelope:
