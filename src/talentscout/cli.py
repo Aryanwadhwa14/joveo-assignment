@@ -1,0 +1,173 @@
+"""CLI entry point for TalentScout AI (Phase 1 skeleton)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from typing import Any
+
+from langgraph.types import Command
+
+from talentscout.config import Settings
+from talentscout.graph import build_graph, render_graph_mermaid
+from talentscout.models import GeminiScoutModel, ScoutModelProtocol
+from talentscout.schemas import (
+    ClarificationDecision,
+    ClarificationTurn,
+    HiringRequest,
+    Question,
+    SearchPlan,
+)
+from talentscout.state import create_initial_state
+
+
+class _DemoOfflineModel:
+    """Deterministic offline model for --offline-demo CLI verification without API keys."""
+
+    def assess_request(
+        self,
+        raw_request: str,
+        current_request: HiringRequest,
+        history: list[ClarificationTurn],
+    ) -> ClarificationDecision:
+        if not history and "engineer" in raw_request.lower() and "data" not in raw_request.lower():
+            return ClarificationDecision(
+                is_clear=False,
+                reason="Role 'Engineer' is generic and location 'Texas' spans multiple metros.",
+                extracted_request=current_request.model_copy(
+                    update={
+                        "role": "Engineer",
+                        "region": "Texas",
+                        "country": "United States",
+                        "country_code": "us",
+                    }
+                ),
+                questions=[
+                    Question(
+                        id="q_role",
+                        prompt="Which engineering specialization should we target?",
+                        field="role",
+                        choices=["Software Engineer", "Data Engineer", "DevOps Engineer"],
+                    ),
+                    Question(
+                        id="q_city",
+                        prompt="Which city in Texas (or statewide)?",
+                        field="city",
+                        choices=["Austin", "Dallas", "Houston", "Texas (statewide)"],
+                    ),
+                ],
+            )
+
+        merged_role = current_request.role or "Data Analyst"
+        merged_city = current_request.city or (
+            "Bangalore" if "bangalore" in raw_request.lower() else "Austin"
+        )
+        for turn in history:
+            if turn.answers.get("q_role"):
+                merged_role = turn.answers["q_role"]
+            if turn.answers.get("q_city"):
+                merged_city = turn.answers["q_city"]
+
+        return ClarificationDecision(
+            is_clear=True,
+            reason="Specific role and geography identified.",
+            extracted_request=current_request.model_copy(
+                update={
+                    "role": merged_role,
+                    "city": merged_city,
+                    "country_code": current_request.country_code
+                    or ("in" if merged_city.lower() == "bangalore" else "us"),
+                }
+            ),
+        )
+
+    def plan_search(self, request: HiringRequest, settings: Settings) -> SearchPlan:
+        location = (
+            ", ".join(p for p in (request.city, request.region, request.country) if p)
+            or "United States"
+        )
+        return SearchPlan(
+            variants=[request.role, f"Senior {request.role}"][:2],
+            location=location,
+            country_code=request.country_code or "us",
+            date_window_days=settings.search_window_days,
+            target_sample=settings.target_ads,
+            sufficiency_threshold=settings.min_relevant,
+            immutable_constraints=request.explicit_constraints,
+        )
+
+
+def run_interactive(
+    raw_request: str,
+    model: ScoutModelProtocol,
+    *,
+    settings: Settings | None = None,
+) -> dict[str, Any]:
+    """Run the graph interactively, handling interrupt() and Command(resume=...) on one thread."""
+    cfg = settings or Settings.from_env()
+    graph = build_graph(model, settings=cfg)
+    initial = create_initial_state(raw_request)
+    config = {"configurable": {"thread_id": initial["run_id"]}}
+
+    result = graph.invoke(initial, config)
+    while "__interrupt__" in result:
+        payload = result["__interrupt__"][0].value
+        print(f"\nClarification needed (round {payload['round']}):")
+        answers: dict[str, str] = {}
+        try:
+            for q in payload["questions"]:
+                choices = f" [{', '.join(q['choices'])}]" if q.get("choices") else ""
+                ans = input(f"  - {q['prompt']}{choices}: ").strip()
+                answers[q["id"]] = ans
+        except (KeyboardInterrupt, EOFError):
+            print("\nCancelling run...")
+            result = graph.invoke(Command(resume={"cancelled": True}), config)
+            break
+        result = graph.invoke(Command(resume=answers), config)
+
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="TalentScout AI CLI")
+    parser.add_argument("--query", "-q", type=str, help="Free-text hiring request")
+    parser.add_argument(
+        "--visualize", action="store_true", help="Print Mermaid graph diagram and exit"
+    )
+    parser.add_argument(
+        "--offline-demo",
+        action="store_true",
+        help="Use offline deterministic demo model instead of Gemini (for Phase 1 testing)",
+    )
+    args = parser.parse_args(argv)
+
+    settings = Settings.from_env()
+    model: ScoutModelProtocol = (
+        _DemoOfflineModel() if args.offline_demo else GeminiScoutModel(settings.llm_model)
+    )
+
+    if args.visualize:
+        graph = build_graph(model, settings=settings)
+        print(render_graph_mermaid(graph))
+        return 0
+
+    if not args.query:
+        parser.error("--query is required unless --visualize is specified.")
+
+    result = run_interactive(args.query, model, settings=settings)
+    safe_summary = {
+        "run_id": result["run_id"],
+        "status": result["status"],
+        "request": result["request"],
+        "clarification_round": result["clarification_round"],
+        "search_plan": result["search_plan"],
+        "warnings": result["warnings"],
+        "assumptions": result["assumptions"],
+    }
+    print(json.dumps(safe_summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

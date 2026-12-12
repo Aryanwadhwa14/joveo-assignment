@@ -1,0 +1,71 @@
+"""Typed LangGraph state and single-source initializer."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from typing import Any, TypedDict
+from uuid import uuid4
+
+from talentscout.schemas import HiringRequest, RunStatus
+
+
+class TalentScoutState(TypedDict):
+    run_id: str
+    raw_request: str
+    request: dict[str, Any]
+    clarification_questions: list[dict[str, Any]]
+    clarification_history: list[dict[str, Any]]
+    clarification_round: int
+    search_plan: dict[str, Any] | None
+    search_history: list[dict[str, Any]]
+    broadening_count: int
+    api_call_count: int
+    round_call_count: int
+    tool_messages: list[Any]
+    postings: dict[str, dict[str, Any]]
+    relevance: dict[str, dict[str, Any]]
+    relevant_ids: list[str]
+    batch_results: list[dict[str, Any]]
+    aggregate: dict[str, Any] | None
+    brief: dict[str, Any] | None
+    warnings: list[dict[str, Any]]
+    assumptions: list[str]
+    status: str
+    started_at: str
+    cancelled: bool
+
+
+def create_initial_state(
+    raw_request: str,
+    *,
+    run_id: str | None = None,
+    structured_overrides: dict[str, Any] | None = None,
+    started_at: str | None = None,
+) -> TalentScoutState:
+    """Build a complete, JSON-compatible initial graph state."""
+    base_request = HiringRequest.model_validate(structured_overrides or {})
+    return {
+        "run_id": run_id or str(uuid4()),
+        "raw_request": raw_request.strip(),
+        "request": base_request.model_dump(mode="json"),
+        "clarification_questions": [],
+        "clarification_history": [],
+        "clarification_round": 0,
+        "search_plan": None,
+        "search_history": [],
+        "broadening_count": 0,
+        "api_call_count": 0,
+        "round_call_count": 0,
+        "tool_messages": [],
+        "postings": {},
+        "relevance": {},
+        "relevant_ids": [],
+        "batch_results": [],
+        "aggregate": None,
+        "brief": None,
+        "warnings": [],
+        "assumptions": [],
+        "status": RunStatus.RUNNING.value,
+        "started_at": started_at or datetime.now(UTC).isoformat(),
+        "cancelled": False,
+    }
