@@ -57,3 +57,18 @@ EXTRACT_BATCH_PROMPT_V1 = (
     "period, full-time indicator if stated, and verbatim `evidence_span`). Do not guess.\n"
     "Return one record per posting_id and never invent IDs."
 )
+
+GENERATE_BRIEF_PROMPT_V1 = (
+    "You are a talent-market intelligence writer producing an evidence-backed brief.\n"
+    "Use ONLY the canonical MarketMetrics provided; never invent numbers, percentages, "
+    "posting IDs, or salary figures.\n\n"
+    "Requirements:\n"
+    "- `summary`: 2 to 3 concise sentences grounded in observed metrics and sample limits.\n"
+    "- `insights`: cover demand, compensation (or pay unavailability), and top skills, "
+    "using exact metric_key values ('demand', 'compensation', 'skills'), exact evidence_count, "
+    "and valid evidence_ids from MarketMetrics.\n"
+    "- `recommendations`: suggested title, salary_band (null if usable_count == 0), top_skills, "
+    "and rationale.\n"
+    "- `outlook`: must match MarketMetrics.outlook.label and explain why job ads alone do not "
+    "measure candidate supply."
+)

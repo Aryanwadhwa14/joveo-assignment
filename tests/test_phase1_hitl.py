@@ -14,6 +14,8 @@ from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    MarketBrief,
+    MarketMetrics,
     Posting,
     PostingExtraction,
     Question,
@@ -127,6 +129,15 @@ class FakePhase1Model:
     ) -> list[PostingExtraction]:
         return []
 
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief:
+        raise RuntimeError("No brief expected in Phase 1 empty client test")
+
 
 def _offline_empty_client() -> AdzunaClient:
     transport = httpx.MockTransport(
@@ -153,6 +164,15 @@ def _offline_empty_client() -> AdzunaClient:
     ) -> list[PostingExtraction]:
         return []
 
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief:
+        raise RuntimeError("No brief expected in Phase 1 empty client test")
+
 
 def _offline_empty_client() -> AdzunaClient:
     transport = httpx.MockTransport(
@@ -178,7 +198,7 @@ def test_clear_request_skips_interrupt_and_plans() -> None:
 
     result = graph.invoke(initial, cfg)
     assert "__interrupt__" not in result
-    assert result["status"] == RunStatus.RUNNING.value
+    assert result["status"] in (RunStatus.RUNNING.value, RunStatus.PARTIAL.value)
     assert result["clarification_round"] == 0
     assert result["request"]["country_code"] == "in"
     assert result["request"]["currency"] == "INR"

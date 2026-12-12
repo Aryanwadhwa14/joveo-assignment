@@ -14,6 +14,7 @@ from talentscout.prompts import (
     ASSESS_REQUEST_PROMPT_V1,
     DECIDE_TOOL_PROMPT_V1,
     EXTRACT_BATCH_PROMPT_V1,
+    GENERATE_BRIEF_PROMPT_V1,
     PLAN_SEARCH_PROMPT_V1,
     RELEVANCE_PROMPT_V1,
 )
@@ -22,6 +23,8 @@ from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    MarketBrief,
+    MarketMetrics,
     Posting,
     PostingExtraction,
     RelevanceBatchOutput,
@@ -66,6 +69,14 @@ class ScoutModelProtocol(Protocol):
         request: HiringRequest,
         postings: list[Posting],
     ) -> list[PostingExtraction]: ...
+
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief: ...
 
 
 class GeminiScoutModel:
@@ -196,3 +207,25 @@ class GeminiScoutModel:
         )
         parsed = BatchExtractionOutput.model_validate(result)
         return parsed.records
+
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief:
+        structured = self._llm.with_structured_output(MarketBrief)
+        payload: dict[str, Any] = {
+            "request": request.model_dump(mode="json"),
+            "metrics": metrics.model_dump(mode="json"),
+        }
+        if validation_errors:
+            payload["repair_validation_errors"] = validation_errors
+        result: Any = structured.invoke(
+            [
+                SystemMessage(content=GENERATE_BRIEF_PROMPT_V1),
+                HumanMessage(content=json.dumps(payload)),
+            ]
+        )
+        return MarketBrief.model_validate(result)

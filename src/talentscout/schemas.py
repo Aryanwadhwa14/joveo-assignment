@@ -295,3 +295,62 @@ class MarketMetrics(BaseModel):
     evidence_ids: list[str] = Field(default_factory=list)
     scope: str
     collection_status: Literal["complete", "partial", "empty", "failed"]
+
+
+class BriefInsight(BaseModel):
+    metric_key: str = Field(min_length=1, max_length=64)
+    finding: str = Field(min_length=1, max_length=500)
+    confidence: Literal["High", "Medium", "Low"]
+    evidence_count: int = Field(ge=0)
+    evidence_ids: list[str] = Field(default_factory=list)
+    caveat: str | None = Field(default=None, max_length=300)
+
+
+class SalaryBand(BaseModel):
+    q1: float
+    median: float
+    q3: float
+    currency: str
+    period: str = "annual"
+
+
+class BriefRecommendations(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    salary_band: SalaryBand | None = None
+    currency: str | None = None
+    period: str = "annual"
+    top_skills: list[str] = Field(default_factory=list, max_length=10)
+    rationale: str = Field(min_length=1, max_length=500)
+
+
+class RunNotes(BaseModel):
+    questions_answers: list[dict[str, Any]] = Field(default_factory=list)
+    counts: dict[str, int] = Field(default_factory=dict)
+    dates: dict[str, Any] = Field(default_factory=dict)
+    searches: list[dict[str, Any]] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    warnings: list[dict[str, Any]] = Field(default_factory=list)
+    limitations: list[str] = Field(default_factory=list)
+
+
+class SourceRecord(BaseModel):
+    canonical_id: str
+    title: str
+    employer: str | None = None
+    location: str | None = None
+    source_url: str | None = None
+    created_at: str | None = None
+    fetched_at: str
+
+
+class MarketBrief(BaseModel):
+    scope: str
+    generated_at: str
+    summary: str = Field(min_length=10, max_length=900)
+    insights: list[BriefInsight] = Field(min_length=1)
+    recommendations: BriefRecommendations
+    outlook: OutlookSummary
+    run_notes: RunNotes
+    source_index: list[SourceRecord] = Field(default_factory=list)
+    is_degraded: bool = False
+    attribution: str = "Job listings sourced via Adzuna API."

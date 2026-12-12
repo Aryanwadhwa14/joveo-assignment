@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage
@@ -14,10 +15,13 @@ from langgraph.types import Command
 from talentscout.config import Settings
 from talentscout.graph import build_graph, render_graph_mermaid
 from talentscout.models import GeminiScoutModel, ScoutModelProtocol
+from talentscout.renderers.markdown import render_brief_markdown
 from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    MarketBrief,
+    MarketMetrics,
     Posting,
     PostingExtraction,
     Question,
@@ -25,6 +29,7 @@ from talentscout.schemas import (
     SearchArgs,
     SearchPlan,
 )
+from talentscout.services.briefing import build_degraded_brief
 from talentscout.state import create_initial_state
 
 
@@ -145,6 +150,20 @@ class _DemoOfflineModel:
     ) -> list[PostingExtraction]:
         return [PostingExtraction(posting_id=p.canonical_id) for p in postings]
 
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief:
+        return build_degraded_brief(
+            metrics,
+            request,
+            {"started_at": "", "search_history": [], "assumptions": [], "warnings": []},
+            is_degraded=False,
+        )
+
 
 def run_interactive(
     raw_request: str,
@@ -177,11 +196,56 @@ def run_interactive(
     return result
 
 
+def save_run_artifacts(result: dict[str, Any], output_dir: Path) -> None:
+    """Save validated brief.json, brief.md, questions.json, and run_metadata.json."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if result.get("brief"):
+        brief = MarketBrief.model_validate(result["brief"])
+        (output_dir / "brief.json").write_text(
+            brief.model_dump_json(indent=2),
+            encoding="utf-8",
+        )
+        (output_dir / "brief.md").write_text(
+            render_brief_markdown(brief),
+            encoding="utf-8",
+        )
+    (output_dir / "questions.json").write_text(
+        json.dumps(result.get("clarification_history", []), indent=2),
+        encoding="utf-8",
+    )
+    metadata = {
+        "run_id": result.get("run_id"),
+        "status": result.get("status"),
+        "started_at": result.get("started_at"),
+        "raw_request": result.get("raw_request"),
+        "request": result.get("request"),
+        "clarification_round": result.get("clarification_round"),
+        "broadening_count": result.get("broadening_count"),
+        "api_call_count": result.get("api_call_count"),
+        "search_history": result.get("search_history", []),
+        "assumptions": result.get("assumptions", []),
+        "warnings": result.get("warnings", []),
+    }
+    (output_dir / "run_metadata.json").write_text(
+        json.dumps(metadata, indent=2),
+        encoding="utf-8",
+    )
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="TalentScout AI CLI")
     parser.add_argument("--query", "-q", type=str, help="Free-text hiring request")
     parser.add_argument(
         "--visualize", action="store_true", help="Print Mermaid graph diagram and exit"
+    )
+    parser.add_argument(
+        "--output-dir",
+        "-o",
+        type=Path,
+        help=(
+            "Optional directory to save brief.json, brief.md, questions.json, "
+            "and run_metadata.json"
+        ),
     )
     parser.add_argument(
         "--offline-demo",
@@ -204,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--query is required unless --visualize is specified.")
 
     result = run_interactive(args.query, model, settings=settings)
+    if args.output_dir:
+        save_run_artifacts(result, args.output_dir)
     safe_summary = {
         "run_id": result["run_id"],
         "status": result["status"],

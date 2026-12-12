@@ -15,6 +15,8 @@ from talentscout.schemas import (
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
+    MarketBrief,
+    MarketMetrics,
     Posting,
     PostingExtraction,
     RelevanceDecision,
@@ -155,6 +157,40 @@ class FakeGatherModel:
         postings: list[Posting],
     ) -> list[PostingExtraction]:
         return [PostingExtraction(posting_id=p.canonical_id) for p in postings]
+
+    def generate_brief(
+        self,
+        request: HiringRequest,
+        metrics: MarketMetrics,
+        *,
+        validation_errors: list[str] | None = None,
+    ) -> MarketBrief:
+        from talentscout.services.briefing import build_degraded_brief
+
+        return build_degraded_brief(
+            metrics,
+            request,
+            {
+                "started_at": "2026-12-13T00:00:00Z",
+                "search_history": [],
+                "assumptions": [],
+                "warnings": [],
+            },
+            is_degraded=False,
+        )
+
+
+        return build_degraded_brief(
+            metrics,
+            request,
+            {
+                "started_at": "2026-12-13T00:00:00Z",
+                "search_history": [],
+                "assumptions": [],
+                "warnings": [],
+            },
+            is_degraded=False,
+        )
 
 
 def test_adzuna_transport_errors_and_secret_redaction() -> None:

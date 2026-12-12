@@ -1,8 +1,22 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 3 — Evidence Extraction and Deterministic Analytics (Complete, awaiting review before Phase 4)
+- **Phase:** Phase 4 — Brief, Exports, and Robustness (Complete, awaiting review before Phase 5)
 - **Date:** 2026-12-13
+
+## Phase 4 Completed Tasks & Files Changed
+- `src/talentscout/schemas.py`: Added `BriefInsight`, `SalaryBand`, `BriefRecommendations`, `RunNotes`, `SourceRecord`, and `MarketBrief`.
+- `src/talentscout/prompts/__init__.py`, `src/talentscout/models.py`: Added `GENERATE_BRIEF_PROMPT_V1` and `generate_brief` (`with_structured_output(MarketBrief)` with optional `validation_errors` for repair).
+- `src/talentscout/services/briefing.py`: Added `validate_brief_against_metrics` (checks outlook enum, valid evidence IDs, and salary band parity), `align_brief_with_state` (attaches canonical `run_notes` & `source_index`), and `build_degraded_brief` (deterministic fallback).
+- `src/talentscout/renderers/markdown.py`: Deterministic `render_brief_markdown(MarketBrief)` with full JSON parity (null salary rendered as `Unavailable`).
+- `src/talentscout/nodes/brief.py`, `src/talentscout/graph.py`: Added `make_generate_brief_node` (up to 2 repair retries then degraded fallback) and `validate_evidence_and_export_node` (`complete` / `partial` / `failed` semantics).
+- `src/talentscout/cli.py`: Added `save_run_artifacts` and `--output-dir` (`brief.json`, `brief.md`, `questions.json`, `run_metadata.json`).
+- `tests/test_phase4_brief.py`: Verified validation repair retry, degraded fallback, null pay rendering, `failed` status, JSON/Markdown parity, and artifact saving.
+
+## Verification Results (Phase 4)
+- `ruff check src tests`: `All checks passed!` (0 errors).
+- `pytest -v` (offline): `19 passed, 1 skipped` (all Phase 1–4 tests).
+- Live end-to-end graph run (`Data Analyst, Bangalore`, `gemini-3.5-flash-lite` + live Adzuna): `STATUS: complete`, `RELEVANT: 20`, `POSTINGS: 20`, `BRIEF_DEGRADED: False`, `OUTLOOK: Competitive`, `TOP_SKILLS: ['SQL', 'Power BI', 'Data Analytics', 'Python', 'Databricks']`.
 
 ## Phase 3 Completed Tasks & Files Changed
 - `src/talentscout/schemas.py`: Added `SkillEvidence`, `PayExtraction`, `PostingExtraction`, `BatchExtractionOutput`, `BatchResult`, `SkillStat`, `EmployerStat`, `CompensationStats`, `OutlookSummary`, and `MarketMetrics`.
@@ -40,5 +54,5 @@
 1. **Chrome DevTools (`DevToolsActivePort`):** Needed in Phase 5 for live `getComputedStyle` & desktop/mobile screenshot verification.
 
 ## Next Tasks
-- Await user review of Phase 3.
-- Begin **Phase 4 — Brief, exports and robustness** (`MarketBrief` structured output, deterministic fact-checking & repair/fallback, deterministic Markdown renderer, CLI artifact saving, and full offline/live verification).
+- Await user review of Phase 4.
+- Begin **Phase 5 — Minimal polished web UI** (thin FastAPI adapter `src/talentscout/api.py`, Next.js App Router + TypeScript `/scout` workspace and `/` landing page with Adapty-derived `tokens.css`, CSS Modules, custom SVGs, and browser/visual verification).
