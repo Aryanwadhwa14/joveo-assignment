@@ -33,6 +33,15 @@ def validate_brief_against_metrics(
             f"canonical '{metrics.outlook.label}'."
         )
 
+    expected_by_key: dict[str, tuple[int, str]] = {
+        "demand": (metrics.relevant_count, metrics.demand_confidence),
+        "compensation": (metrics.compensation.usable_count, metrics.compensation.confidence),
+        "skills": (
+            metrics.analyzed_count,
+            metrics.skills[0].confidence if metrics.skills else "Low",
+        ),
+    }
+
     for idx, insight in enumerate(candidate.insights):
         unknown = [eid for eid in insight.evidence_ids if eid not in valid_ids]
         if unknown:
@@ -41,20 +50,51 @@ def validate_brief_against_metrics(
             )
         if insight.evidence_count < 0:
             errors.append(f"Insight[{idx}] has negative evidence_count.")
+        if insight.evidence_count > 0 and not insight.evidence_ids:
+            errors.append(
+                f"Insight[{idx}] ({insight.metric_key}) has "
+                f"evidence_count={insight.evidence_count} but no supporting evidence_ids."
+            )
+        if insight.metric_key in expected_by_key:
+            exp_count, exp_conf = expected_by_key[insight.metric_key]
+            if insight.evidence_count != exp_count:
+                errors.append(
+                    f"Insight[{idx}] ({insight.metric_key}) evidence_count "
+                    f"({insight.evidence_count}) != canonical ({exp_count})."
+                )
+            if insight.confidence != exp_conf:
+                errors.append(
+                    f"Insight[{idx}] ({insight.metric_key}) confidence "
+                    f"('{insight.confidence}') != canonical ('{exp_conf}')."
+                )
 
     comp = metrics.compensation
     band = candidate.recommendations.salary_band
     if comp.usable_count == 0 and band is not None:
         errors.append("salary_band must be null when usable_count == 0.")
-    if comp.usable_count > 0 and band is not None:
-        if comp.q1 is not None and abs(band.q1 - comp.q1) > 1.0:
-            errors.append(f"salary_band.q1 ({band.q1}) does not match metrics ({comp.q1}).")
-        if comp.median is not None and abs(band.median - comp.median) > 1.0:
-            errors.append(
-                f"salary_band.median ({band.median}) does not match metrics ({comp.median})."
-            )
-        if comp.q3 is not None and abs(band.q3 - comp.q3) > 1.0:
-            errors.append(f"salary_band.q3 ({band.q3}) does not match metrics ({comp.q3}).")
+    if comp.usable_count > 0:
+        if band is None:
+            errors.append("salary_band must not be null when usable_count > 0.")
+        else:
+            if comp.q1 is not None and abs(band.q1 - comp.q1) > 1.0:
+                errors.append(f"salary_band.q1 ({band.q1}) does not match metrics ({comp.q1}).")
+            if comp.median is not None and abs(band.median - comp.median) > 1.0:
+                errors.append(
+                    f"salary_band.median ({band.median}) does not match metrics ({comp.median})."
+                )
+            if comp.q3 is not None and abs(band.q3 - comp.q3) > 1.0:
+                errors.append(f"salary_band.q3 ({band.q3}) does not match metrics ({comp.q3}).")
+            if comp.currency and band.currency.upper() != comp.currency.upper():
+                errors.append(
+                    f"salary_band.currency ('{band.currency}') != canonical ('{comp.currency}')."
+                )
+            if band.period != "annual":
+                errors.append(f"salary_band.period ('{band.period}') must be 'annual'.")
+
+    canonical_skills = {s.skill for s in metrics.skills}
+    for skill in candidate.recommendations.top_skills:
+        if skill not in canonical_skills:
+            errors.append(f"Recommended skill '{skill}' is not in canonical extracted skills.")
 
     return errors
 
@@ -97,6 +137,27 @@ def _build_run_notes(metrics: MarketMetrics, state: Mapping[str, Any]) -> RunNot
             "started_at": state.get("started_at"),
             "known_dates": metrics.known_dates_count,
             "recent_14d": metrics.recent_14d_count,
+        },
+        top_employers=[{"employer": e.employer, "count": e.count} for e in metrics.top_employers],
+        skill_frequencies=[
+            {
+                "skill": s.skill,
+                "count": s.count,
+                "analyzed_denominator": s.analyzed_denominator,
+                "relevant_denominator": s.relevant_denominator,
+                "share_of_analyzed": s.share_of_analyzed,
+                "confidence": s.confidence,
+            }
+            for s in metrics.skills
+        ],
+        compensation_summary={
+            "currency": metrics.compensation.currency,
+            "disclosed_count": metrics.compensation.disclosed_count,
+            "usable_count": metrics.compensation.usable_count,
+            "disclosure_coverage": metrics.compensation.disclosure_coverage,
+            "q1": metrics.compensation.q1,
+            "median": metrics.compensation.median,
+            "q3": metrics.compensation.q3,
         },
         searches=list(state.get("search_history", [])),
         assumptions=list(state.get("assumptions", [])),

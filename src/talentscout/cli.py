@@ -243,8 +243,7 @@ def main(argv: list[str] | None = None) -> int:
         "-o",
         type=Path,
         help=(
-            "Optional directory to save brief.json, brief.md, questions.json, "
-            "and run_metadata.json"
+            "Optional directory to save brief.json, brief.md, questions.json, and run_metadata.json"
         ),
     )
     parser.add_argument(

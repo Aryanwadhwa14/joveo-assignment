@@ -157,6 +157,28 @@ class AdzunaClient:
             f"{args.country_code}:{args.what}@{args.where}:p{args.page}:d{args.max_days_old}"
         )
 
+        if remaining_budget is not None and remaining_budget <= 0:
+            attempt = SearchAttempt(
+                query=args.what,
+                where=args.where,
+                country_code=args.country_code,
+                page=args.page,
+                max_days_old=args.max_days_old,
+                timestamp=now_iso,
+                results_count=0,
+                status="blocked_budget",
+                http_attempts=0,
+                error_detail="Physical API call budget exhausted before request.",
+            )
+            return ToolResult(
+                attempt=attempt,
+                warning=RunWarning(
+                    code="adzuna_budget_exhausted",
+                    message="Adzuna search skipped: physical API call budget exhausted.",
+                    stage="execute_jobs_tool",
+                ),
+            )
+
         if not self._app_id or not self._app_key:
             attempt = SearchAttempt(
                 query=args.what,
@@ -383,6 +405,7 @@ def make_search_jobs_tool(client: AdzunaClient) -> BaseTool:
         page: int = 1,
         results_per_page: int = 50,
         max_days_old: int = 30,
+        remaining_budget: int | None = None,
     ) -> str:
         """Search real job postings via Adzuna for a planned role and geography."""
         args = SearchArgs(
@@ -393,7 +416,7 @@ def make_search_jobs_tool(client: AdzunaClient) -> BaseTool:
             results_per_page=results_per_page,
             max_days_old=max_days_old,
         )
-        result = client.search(args)
+        result = client.search(args, remaining_budget=remaining_budget)
         return result.model_dump_json()
 
     return search_jobs

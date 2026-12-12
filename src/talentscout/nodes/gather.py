@@ -153,8 +153,31 @@ def make_agent_decide_tool_node(
                 "gather_stop_reason": "invalid_tool_args",
             }
 
-        if args.country_code.lower() != plan.country_code.lower():
-            args = args.model_copy(update={"country_code": plan.country_code})
+        allowed_variants = {v.strip().lower() for v in plan.variants}
+        out_of_plan = (
+            args.country_code.lower() != plan.country_code.lower()
+            or args.what.strip().lower() not in allowed_variants
+            or args.where.strip().lower() != plan.location.strip().lower()
+            or args.max_days_old > plan.date_window_days
+        )
+        if out_of_plan:
+            warnings = list(state.get("warnings", []))
+            warnings.append(
+                RunWarning(
+                    code="out_of_plan_tool_args",
+                    message=(
+                        f"Blocked out-of-plan search call for '{args.what}' in '{args.where}' "
+                        f"({args.country_code}, {args.max_days_old}d)."
+                    ),
+                    stage="agent_decide_tool",
+                ).model_dump(mode="json")
+            )
+            return {
+                "tool_messages": tool_msgs,
+                "pending_tool_call": None,
+                "warnings": warnings,
+                "gather_stop_reason": "out_of_plan_tool_args",
+            }
 
         tried = _attempted_keys(history)
         key = _query_key(args.what, args.where, args.country_code, args.page, args.max_days_old)
@@ -188,6 +211,7 @@ def make_agent_decide_tool_node(
 
 def make_execute_jobs_tool_node(
     search_tool: BaseTool,
+    settings: Settings | None = None,
 ) -> Callable[[TalentScoutState], dict[str, Any]]:
     """Execute the validated search_jobs @tool and record bounded attempt metadata."""
 
@@ -196,7 +220,13 @@ def make_execute_jobs_tool_node(
         if not pending:
             return {"pending_postings": []}
 
-        raw_json = search_tool.invoke(pending["args"])
+        invoke_args = dict(pending["args"])
+        if settings is not None:
+            rem_api = max(0, settings.max_api_calls - int(state.get("api_call_count", 0)))
+            rem_round = max(0, settings.max_round_calls - int(state.get("round_call_count", 0)))
+            invoke_args["remaining_budget"] = min(rem_api, rem_round)
+
+        raw_json = search_tool.invoke(invoke_args)
         result = ToolResult.model_validate_json(raw_json)
 
         history = list(state.get("search_history", []))
@@ -260,12 +290,37 @@ def make_normalize_dedupe_filter_node(
         gained_relevant = len(set(relevant_ids) - prev_relevant)
         no_progress = 0 if gained_relevant > 0 else int(state.get("no_progress_rounds", 0)) + 1
 
+        warnings = list(state.get("warnings", []))
+        plan_raw = state.get("search_plan")
+        if plan_raw:
+            plan = SearchPlan.model_validate(plan_raw)
+            hit_cap = (
+                len(updated_postings) >= settings.max_candidates
+                or int(state.get("api_call_count", 0)) >= settings.max_api_calls
+            )
+            if (
+                len(relevant_ids) < plan.sufficiency_threshold
+                and hit_cap
+                and not any(w.get("code") == "insufficient_relevant_sample" for w in warnings)
+            ):
+                warnings.append(
+                    RunWarning(
+                        code="insufficient_relevant_sample",
+                        message=(
+                            f"Gathered {len(relevant_ids)} relevant postings (below target "
+                            f"threshold {plan.sufficiency_threshold}) before hitting cap."
+                        ),
+                        stage="normalize_dedupe_filter",
+                    ).model_dump(mode="json")
+                )
+
         return {
             "postings": updated_postings,
             "pending_postings": [],
             "relevance": updated_relevance,
             "relevant_ids": relevant_ids,
             "no_progress_rounds": no_progress,
+            "warnings": warnings,
         }
 
     return normalize_dedupe_filter_node

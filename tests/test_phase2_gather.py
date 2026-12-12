@@ -179,7 +179,6 @@ class FakeGatherModel:
             is_degraded=False,
         )
 
-
         return build_degraded_brief(
             metrics,
             request,

@@ -47,6 +47,7 @@ def _determine_collection_status(
     search_history: list[dict[str, Any]],
     relevant_count: int,
     failed_analysis_count: int,
+    sufficiency_threshold: int | None = None,
 ) -> Literal["complete", "partial", "empty", "failed"]:
     if not search_history:
         return "empty" if relevant_count == 0 else "complete"
@@ -60,7 +61,8 @@ def _determine_collection_status(
         return "failed"
     if relevant_count == 0:
         return "empty"
-    if had_error or failed_analysis_count > 0:
+    below_threshold = sufficiency_threshold is not None and relevant_count < sufficiency_threshold
+    if had_error or failed_analysis_count > 0 or below_threshold:
         return "partial"
     return "complete"
 
@@ -122,6 +124,7 @@ def compute_market_metrics(
     search_history: list[dict[str, Any]],
     request_raw: dict[str, Any],
     started_at: str,
+    sufficiency_threshold: int | None = None,
 ) -> MarketMetrics:
     """Compute canonical MarketMetrics deterministically from state records."""
     request = HiringRequest.model_validate(request_raw)
@@ -208,7 +211,10 @@ def compute_market_metrics(
 
     raw_fetched = sum(int(h.get("results_count", 0)) for h in search_history)
     collection_status = _determine_collection_status(
-        search_history, relevant_count, failed_analysis_count
+        search_history,
+        relevant_count,
+        failed_analysis_count,
+        sufficiency_threshold=sufficiency_threshold,
     )
     demand_coverage = (analyzed_count / relevant_count) if relevant_count > 0 else 0.0
     # Never label whole-market demand High.

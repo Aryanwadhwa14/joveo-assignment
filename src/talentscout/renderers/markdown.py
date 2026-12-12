@@ -8,6 +8,7 @@ from talentscout.schemas import MarketBrief
 def render_brief_markdown(brief: MarketBrief) -> str:
     """Render a validated MarketBrief object to Markdown with full JSON parity."""
     mode = "Degraded deterministic fallback" if brief.is_degraded else "Full validated brief"
+    notes = brief.run_notes
     lines: list[str] = [
         f"# Talent Market Brief: {brief.scope}",
         "",
@@ -34,8 +35,34 @@ def render_brief_markdown(brief: MarketBrief) -> str:
         if ins.evidence_ids:
             lines.append(f"  - *Sample IDs:* {', '.join(ins.evidence_ids[:10])}")
 
+    # Recency & Top Employers
+    known_dates = notes.dates.get("known_dates", 0)
+    recent_14d = notes.dates.get("recent_14d", 0)
+    lines.extend(
+        [
+            "",
+            "## Demand, Recency & Top Employers",
+            f"- **Recent postings (<=14 days):** {recent_14d}/{known_dates} with known dates",
+        ]
+    )
+    if notes.top_employers:
+        for emp in notes.top_employers:
+            lines.append(f"- {emp['employer']}: {emp['count']} posting(s)")
+    else:
+        lines.append("- No employer distribution recorded.")
+
+    # Compensation & Disclosure Rate
+    comp = notes.compensation_summary
+    lines.extend(["", "## Compensation & Disclosure"])
+    if comp:
+        cov_pct = round(float(comp.get("disclosure_coverage", 0.0)) * 100, 1)
+        lines.append(
+            f"- **Disclosure coverage:** {comp.get('disclosed_count', 0)}/"
+            f"{notes.counts.get('relevant', 0)} ({cov_pct}%), "
+            f"usable annual observations: {comp.get('usable_count', 0)}"
+        )
+
     rec = brief.recommendations
-    lines.extend(["", "## Recommendations", f"- **Target Title:** {rec.title}"])
     if rec.salary_band is not None:
         sb = rec.salary_band
         lines.append(
@@ -44,30 +71,56 @@ def render_brief_markdown(brief: MarketBrief) -> str:
         )
     else:
         lines.append("- **Salary Band:** Unavailable (insufficient disclosed annual pay)")
+
+    # Skill Frequencies
+    lines.extend(["", "## Skill Frequencies"])
+    if notes.skill_frequencies:
+        for sk in notes.skill_frequencies[:15]:
+            pct = round(float(sk.get("share_of_analyzed", 0.0)) * 100, 1)
+            lines.append(
+                f"- **{sk['skill']}:** {sk['count']}/{sk['analyzed_denominator']} "
+                f"({pct}% of analyzed; {sk['confidence']} confidence)"
+            )
+    else:
+        lines.append("- No grounded skill frequencies recorded.")
+
     skills_str = ", ".join(rec.top_skills) if rec.top_skills else "None identified"
     lines.extend(
         [
+            "",
+            "## Recommendations",
+            f"- **Target Title:** {rec.title}",
             f"- **Top Skills:** {skills_str}",
             f"- **Rationale:** {rec.rationale}",
-            "",
-            "## Run Notes & Counts",
         ]
     )
 
-    for k, v in brief.run_notes.counts.items():
+    if notes.questions_answers:
+        lines.extend(["", "## Clarification Transcript"])
+        for turn in notes.questions_answers:
+            lines.append(f"- **Round {turn.get('round')}:**")
+            qs = turn.get("questions", [])
+            ans = turn.get("answers", {})
+            for q_text in qs:
+                lines.append(f"  - Q: {q_text}")
+            for k, v in ans.items():
+                lines.append(f"  - A ({k}): {v}")
+
+    lines.extend(["", "## Run Notes & Counts"])
+    for k, v in notes.counts.items():
         lines.append(f"- `{k}`: {v}")
 
-    if brief.run_notes.assumptions:
+    if notes.assumptions:
         lines.extend(["", "### Assumptions"])
-        lines.extend(f"- {a}" for a in brief.run_notes.assumptions)
+        lines.extend(f"- {a}" for a in notes.assumptions)
 
-    if brief.run_notes.limitations:
+    if notes.limitations:
         lines.extend(["", "### Limitations"])
-        lines.extend(f"- {lim}" for lim in brief.run_notes.limitations)
+        lines.extend(f"- {lim}" for lim in notes.limitations)
 
-    if brief.run_notes.warnings:
+    if notes.warnings:
         lines.extend(["", "### Warnings"])
-        for w in brief.run_notes.warnings:
+        for w in notes.warnings:
             lines.append(f"- `{w.get('code')}` ({w.get('stage')}): {w.get('message')}")
 
     lines.extend(["", f"## Source Index ({len(brief.source_index)} postings)"])
@@ -78,4 +131,3 @@ def render_brief_markdown(brief: MarketBrief) -> str:
         lines.append(f"- `{src.canonical_id}`: {src.title} | {emp} | {loc}{url_part}")
 
     return "\n".join(lines) + "\n"
-

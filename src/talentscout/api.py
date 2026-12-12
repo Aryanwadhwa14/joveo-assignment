@@ -254,4 +254,3 @@ def create_app(
 
 def get_default_app() -> FastAPI:
     return create_app()
-

@@ -76,7 +76,7 @@ def dedupe_postings(
             curl = _canonical_url(posting.source_url)
             if curl and curl in by_url:
                 matched_cid = by_url[curl]
-            else:
+            elif not posting.provider_id:
                 fp = _fallback_fingerprint(posting)
                 if fp and fp in by_fp:
                     matched_cid = by_fp[fp]

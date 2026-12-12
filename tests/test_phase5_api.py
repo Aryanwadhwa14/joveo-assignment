@@ -241,4 +241,3 @@ def test_api_hitl_resume_stale_guard_and_exports() -> None:
 
     # Unknown session returns 404.
     assert client.get("/runs/nonexistent-id").status_code == 404
-

@@ -59,7 +59,7 @@ def build_graph(
     builder.add_node("needs_input_stop", needs_input_stop_node)
     builder.add_node("plan_search", make_plan_search_node(model, cfg))
     builder.add_node("agent_decide_tool", make_agent_decide_tool_node(model, search_tool, cfg))
-    builder.add_node("execute_jobs_tool", make_execute_jobs_tool_node(search_tool))
+    builder.add_node("execute_jobs_tool", make_execute_jobs_tool_node(search_tool, cfg))
     builder.add_node("normalize_dedupe_filter", make_normalize_dedupe_filter_node(model, cfg))
     builder.add_node("broaden_search", make_broaden_search_node(cfg))
     builder.add_node("prepare_batches", make_prepare_batches_node(cfg))

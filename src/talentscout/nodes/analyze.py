@@ -149,6 +149,8 @@ def make_analyze_batches_node(
 
 def aggregate_node(state: TalentScoutState) -> dict[str, Any]:
     """Compute canonical MarketMetrics deterministically from extracted evidence."""
+    plan_raw = state.get("search_plan") or {}
+    threshold = plan_raw.get("sufficiency_threshold")
     metrics = compute_market_metrics(
         postings_map=state.get("postings", {}),
         relevant_ids=state.get("relevant_ids", []),
@@ -156,5 +158,6 @@ def aggregate_node(state: TalentScoutState) -> dict[str, Any]:
         search_history=state.get("search_history", []),
         request_raw=state.get("request") or {},
         started_at=state["started_at"],
+        sufficiency_threshold=int(threshold) if threshold is not None else None,
     )
     return {"aggregate": metrics.model_dump(mode="json")}
