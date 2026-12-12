@@ -160,8 +160,8 @@ export function ScoutWorkspace() {
         <div>
           <h1 className={styles.panelTitle}>Talent Market Scout</h1>
           <p className={styles.panelDesc}>
-            Enter a hiring request. Ambiguous requests pause for clarification on the same
-            LangGraph thread.
+            Describe the role and market you want to research. If anything is ambiguous, I will
+            ask a quick follow-up before running the analysis.
           </p>
         </div>
 
@@ -334,21 +334,15 @@ export function ScoutWorkspace() {
             {errorMsg}
           </div>
         )}
-
-        {envelope && (
-          <div className={styles.threadMeta}>
-            Thread: {envelope.thread_id} · rev {envelope.revision} · status {envelope.status}
-          </div>
-        )}
       </aside>
 
       <main aria-live="polite">
         {isSubmitting && (
           <div className={styles.statusCard}>
-            <h2 className={styles.statusHeading}>Running LangGraph scout pipeline</h2>
+            <h2 className={styles.statusHeading}>Researching the talent market</h2>
             <p>
-              Assessing request scope, querying Adzuna postings, filtering relevance, and
-              extracting grounded evidence. This usually takes 15–45 seconds.
+              Analyzing role scope, reviewing live job postings, extracting requested skills and
+              pay signals, and synthesizing your market brief. This usually takes 15–45 seconds.
             </p>
           </div>
         )}
@@ -357,18 +351,18 @@ export function ScoutWorkspace() {
           <div className={styles.statusCard}>
             <h2 className={styles.statusHeading}>Ready to research</h2>
             <p>
-              Submit a hiring request on the left (or select an example prompt and click Start
-              research). No metrics are shown until real postings are collected and validated.
+              Describe a role and location on the left (or pick an example prompt and click Start
+              research) to generate an evidence-backed talent market brief.
             </p>
           </div>
         )}
 
         {!isSubmitting && envelope?.status === "awaiting_input" && (
           <div className={styles.statusCard}>
-            <h2 className={styles.statusHeading}>Paused at LangGraph interrupt</h2>
+            <h2 className={styles.statusHeading}>A quick clarification is needed</h2>
             <p>
-              Answer the {envelope.questions.length} clarification question(s) in the left panel
-              to resume thread <code>{envelope.thread_id}</code> without restarting.
+              Please answer the {envelope.questions.length} question(s) in the left panel so I can
+              tailor the market brief to your exact role and location.
             </p>
           </div>
         )}
