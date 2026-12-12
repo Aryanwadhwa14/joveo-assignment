@@ -1,8 +1,24 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 4 — Brief, Exports, and Robustness (Complete, awaiting review before Phase 5)
+- **Phase:** Phase 5 — Minimal Polished Web UI (Complete, awaiting review before Phase 6)
 - **Date:** 2026-12-13
+
+## Phase 5 Completed Tasks & Files Changed
+- `src/talentscout/api.py`: Thin FastAPI adapter (`GET /health`, `POST /runs`, `POST /runs/{id}/resume`, `GET /runs/{id}`, `GET /runs/{id}/export?format=json|markdown`) with single compiled `StateGraph` + `InMemorySaver`, per-thread locks, idempotency key support, and `409` stale revision / `interrupt_id` guards.
+- `tests/test_phase5_api.py`: Offline `TestClient` tests verifying HITL interrupt/resume, idempotency, 409 stale guard, 404 unknown session, and JSON/Markdown export parity.
+- `frontend/`: Minimal Next.js 15 App Router + strict TypeScript UI (`package.json`, `tsconfig.json`, `next.config.ts` `/api/backend` proxy, `.eslintrc.json`). Zero `lucide-react`, zero `shadcn`, zero `NEXT_PUBLIC_` keys.
+- `frontend/src/styles/tokens.css`, `globals.css`, `app/layout.tsx`: Adapty-derived `Manrope`, `Inter`, and `JetBrains Mono` via `next/font/google`, warm stone palette (`#fafaf9`, `#f2f2ef`, `#e5e5df`), `#070706` ink, `#7456fc` violet accent, `prefers-reduced-motion` support.
+- `frontend/src/components/`: `Icons.tsx` (custom SVGs), `TopNav`, `SalaryPlot` (Q1–Median–Q3 SVG range plot + `—` unavailable state), `ReportCanvas` (shared between `/scout` and `/` preview), `ScoutWorkspace` (`/scout` with `sessionStorage` thread persistence, inline clarification with focus management, honest loading state, exports, and error/expired recovery), `LandingPreview` (`/` hero, tabbed `"Example interface"` preview, workflow SVG, methodology).
+
+## Verification Results (Phase 5)
+- `ruff check src tests`: `All checks passed!` (0 errors).
+- `pytest -v` (offline): `20 passed, 1 skipped in 10.81s` (includes `test_phase5_api.py`).
+- `npm --prefix frontend run typecheck`: `0` TypeScript errors.
+- `npm --prefix frontend run lint`: `No ESLint warnings or errors`.
+- `npm --prefix frontend run build`: Production build succeeded (`/` 2.25 kB, `/scout` 3.2 kB).
+- Deslop (`node .tools/deslop/bin/deslop.js -b assessment-base -j`): `analyzedFiles: 47`, `totalMatches: 0`, `score: 0`.
+- **Pending visual check:** Live browser screenshots at 1440×900 and 390×844 remain blocked until Chrome remote debugging (`DevToolsActivePort`) is enabled.
 
 ## Phase 4 Completed Tasks & Files Changed
 - `src/talentscout/schemas.py`: Added `BriefInsight`, `SalaryBand`, `BriefRecommendations`, `RunNotes`, `SourceRecord`, and `MarketBrief`.
@@ -55,4 +71,4 @@
 
 ## Next Tasks
 - Await user review of Phase 4.
-- Begin **Phase 5 — Minimal polished web UI** (thin FastAPI adapter `src/talentscout/api.py`, Next.js App Router + TypeScript `/scout` workspace and `/` landing page with Adapty-derived `tokens.css`, CSS Modules, custom SVGs, and browser/visual verification).
+- Begin **Phase 6 — Final deliverables and rehearsal** (run two genuine live samples: clear + ambiguous HITL; save `samples/clear/*` and `samples/ambiguous/*` permitted metadata; write `README.md` and `docs/writeup.md`; final clean-clone & Deslop & secret-scan gates).
