@@ -154,4 +154,3 @@ def test_api_supports_clarification_then_plan_approval_same_thread() -> None:
     )
     assert r3.status_code == 200
     assert r3.json()["status"] == "complete"
-

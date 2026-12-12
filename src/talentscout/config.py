@@ -29,6 +29,7 @@ class Settings:
     max_broadenings: int = 2
     max_clarification_rounds: int = 2
     batch_size: int = 40
+    max_batch_concurrency: int = 4
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -45,4 +46,5 @@ class Settings:
             max_broadenings=_int_env("TALENT_SCOUT_MAX_BROADENINGS", 2),
             max_clarification_rounds=_int_env("TALENT_SCOUT_MAX_CLARIFICATION_ROUNDS", 2),
             batch_size=_int_env("TALENT_SCOUT_BATCH_SIZE", 40),
+            max_batch_concurrency=_int_env("TALENT_SCOUT_MAX_BATCH_CONCURRENCY", 4),
         )

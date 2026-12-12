@@ -12,7 +12,8 @@ from talentscout.config import Settings
 from talentscout.models import ScoutModelProtocol
 from talentscout.nodes.analyze import (
     aggregate_node,
-    make_analyze_batches_node,
+    fan_out_batches,
+    make_analyze_batch_worker,
     make_prepare_batches_node,
 )
 from talentscout.nodes.brief import (
@@ -69,7 +70,10 @@ def build_graph(
     builder.add_node("normalize_dedupe_filter", make_normalize_dedupe_filter_node(model, cfg))
     builder.add_node("broaden_search", make_broaden_search_node(cfg))
     builder.add_node("prepare_batches", make_prepare_batches_node(cfg))
-    builder.add_node("analyze_batch", make_analyze_batches_node(model))
+    builder.add_node(
+        "analyze_batch",
+        make_analyze_batch_worker(model, max_concurrency=cfg.max_batch_concurrency),
+    )
     builder.add_node("aggregate", aggregate_node)
     builder.add_node("generate_brief", make_generate_brief_node(model))
     builder.add_node("validate_evidence_and_export", validate_evidence_and_export_node)
@@ -122,7 +126,11 @@ def build_graph(
         },
     )
     builder.add_edge("broaden_search", "agent_decide_tool")
-    builder.add_edge("prepare_batches", "analyze_batch")
+    builder.add_conditional_edges(
+        "prepare_batches",
+        fan_out_batches,
+        {"aggregate": "aggregate", "analyze_batch": "analyze_batch"},
+    )
     builder.add_edge("analyze_batch", "aggregate")
     builder.add_edge("aggregate", "generate_brief")
     builder.add_edge("generate_brief", "validate_evidence_and_export")

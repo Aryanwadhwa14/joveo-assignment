@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import operator
 from datetime import UTC, datetime
-from typing import Any, TypedDict
+from typing import Annotated, Any, TypedDict
 from uuid import uuid4
 
 from talentscout.schemas import HiringRequest, RunStatus
@@ -32,7 +33,7 @@ class TalentScoutState(TypedDict):
     relevance: dict[str, dict[str, Any]]
     relevant_ids: list[str]
     planned_batches: list[list[str]]
-    batch_results: list[dict[str, Any]]
+    batch_results: Annotated[list[dict[str, Any]], operator.add]
     aggregate: dict[str, Any] | None
     brief: dict[str, Any] | None
     warnings: list[dict[str, Any]]
@@ -84,3 +85,12 @@ def create_initial_state(
         "started_at": started_at or datetime.now(UTC).isoformat(),
         "cancelled": False,
     }
+
+
+class BatchWorkerState(TypedDict):
+    """Typed state passed to each parallel LangGraph Send worker."""
+
+    batch_index: int
+    batch_ids: list[str]
+    postings: dict[str, dict[str, Any]]
+    request: dict[str, Any]
