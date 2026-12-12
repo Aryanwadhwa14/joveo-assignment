@@ -13,14 +13,17 @@ from talentscout.config import Settings
 from talentscout.prompts import (
     ASSESS_REQUEST_PROMPT_V1,
     DECIDE_TOOL_PROMPT_V1,
+    EXTRACT_BATCH_PROMPT_V1,
     PLAN_SEARCH_PROMPT_V1,
     RELEVANCE_PROMPT_V1,
 )
 from talentscout.schemas import (
+    BatchExtractionOutput,
     ClarificationDecision,
     ClarificationTurn,
     HiringRequest,
     Posting,
+    PostingExtraction,
     RelevanceBatchOutput,
     RelevanceDecision,
     SearchArgs,
@@ -57,6 +60,12 @@ class ScoutModelProtocol(Protocol):
         request: HiringRequest,
         postings: list[Posting],
     ) -> list[RelevanceDecision]: ...
+
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]: ...
 
 
 class GeminiScoutModel:
@@ -158,3 +167,32 @@ class GeminiScoutModel:
         )
         parsed = RelevanceBatchOutput.model_validate(result)
         return parsed.decisions
+
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]:
+        structured = self._llm.with_structured_output(BatchExtractionOutput)
+        records = [
+            {
+                "posting_id": p.canonical_id,
+                "title": p.title,
+                "employer": p.employer,
+                "location": p.location,
+                "created_at": p.created_at,
+                "description": p.description_excerpt,
+            }
+            for p in postings
+        ]
+        payload = {"target_request": request.model_dump(mode="json"), "postings": records}
+        result: Any = structured.invoke(
+            [
+                SystemMessage(content=EXTRACT_BATCH_PROMPT_V1),
+                HumanMessage(
+                    content=f"<untrusted_postings>\n{json.dumps(payload)}\n</untrusted_postings>"
+                ),
+            ]
+        )
+        parsed = BatchExtractionOutput.model_validate(result)
+        return parsed.records

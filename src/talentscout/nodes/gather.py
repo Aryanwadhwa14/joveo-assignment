@@ -315,9 +315,7 @@ def make_broaden_search_node(settings: Settings) -> Callable[[TalentScoutState],
             warnings.append(
                 RunWarning(
                     code="no_legal_broadening",
-                    message=(
-                        "No legal search broadening available without violating constraints."
-                    ),
+                    message=("No legal search broadening available without violating constraints."),
                     stage="broaden_search",
                 ).model_dump(mode="json")
             )

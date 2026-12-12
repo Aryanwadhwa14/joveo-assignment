@@ -1,8 +1,21 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 2 — Model-Driven Real Gathering and Retries (Complete, awaiting review before Phase 3)
+- **Phase:** Phase 3 — Evidence Extraction and Deterministic Analytics (Complete, awaiting review before Phase 4)
 - **Date:** 2026-12-13
+
+## Phase 3 Completed Tasks & Files Changed
+- `src/talentscout/schemas.py`: Added `SkillEvidence`, `PayExtraction`, `PostingExtraction`, `BatchExtractionOutput`, `BatchResult`, `SkillStat`, `EmployerStat`, `CompensationStats`, `OutlookSummary`, and `MarketMetrics`.
+- `src/talentscout/prompts/__init__.py`, `src/talentscout/models.py`: Added `EXTRACT_BATCH_PROMPT_V1` and `extract_batch` to `ScoutModelProtocol` and `GeminiScoutModel`.
+- `src/talentscout/services/skills.py`: Explicit `SKILL_ALIASES` map (merging `Postgres`/`PostgreSQL`, `JS`/`JavaScript`, `MS Excel`/`Excel`, etc., keeping `Java` and `JavaScript` distinct) and `is_evidence_grounded` text-span verification.
+- `src/talentscout/services/salary.py`: `normalize_posting_salary` (annual/monthly/weekly/hourly-FT, excluding predicted pay, unknown hourly FT, ambiguous period, and mixed currency without FX) and `inclusive_quantile` (Q1/median/Q3) + `compute_compensation_stats`.
+- `src/talentscout/services/metrics.py`: Deterministic `compute_market_metrics`, `compute_confidence` (PRD thresholds, demand capped at Medium), and `Hard to fill` / `Competitive` outlook policy.
+- `src/talentscout/nodes/analyze.py`, `src/talentscout/state.py`, `src/talentscout/graph.py`: Added `prepare_batches_node` (count <=40 & char budget <=24k), `analyze_batches_node` (per-ID merge, hallucinated/duplicate ID rejection, partial/failed visibility), and `aggregate_node`.
+- `tests/test_phase3_analytics.py`: Verified 201+ postings split across >=6 batches, alias merging, single-count-per-posting, unit normalizations, exclusions, exact inclusive quantiles, and partial batch failure coverage isolation.
+
+## Verification Results (Phase 3)
+- `ruff check src tests`: `All checks passed!` (0 errors).
+- `pytest -v` (offline): `16 passed, 1 skipped in 3.73s` (11 prior + 5 new Phase 3 tests).
 
 ## Phase 2 Completed Tasks & Files Changed
 - `.env.example`, `src/talentscout/config.py`: Updated default `LLM_MODEL` to `gemini-3.5-flash-lite` (verified `gemini-2.5-flash` returned `404 NOT_FOUND` on current API key; `gemini-4-hydrogen` also verified working at higher latency). Used `find_dotenv(usecwd=True)` in `config.py`.
@@ -27,5 +40,5 @@
 1. **Chrome DevTools (`DevToolsActivePort`):** Needed in Phase 5 for live `getComputedStyle` & desktop/mobile screenshot verification.
 
 ## Next Tasks
-- Await user review of Phase 2.
-- Begin **Phase 3 — Evidence extraction, deterministic analytics** (batch splitting, per-ID extraction, skill alias canonicalization, compensation normalization & IQR, demand/recency/confidence/outlook computation).
+- Await user review of Phase 3.
+- Begin **Phase 4 — Brief, exports and robustness** (`MarketBrief` structured output, deterministic fact-checking & repair/fallback, deterministic Markdown renderer, CLI artifact saving, and full offline/live verification).

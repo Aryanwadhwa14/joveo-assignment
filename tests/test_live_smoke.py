@@ -31,4 +31,3 @@ def test_live_adzuna_smoke_search() -> None:
     assert result.attempt.status == "ok"
     assert len(result.postings) >= 1
     assert result.postings[0].title
-

@@ -15,6 +15,7 @@ from talentscout.schemas import (
     ClarificationTurn,
     HiringRequest,
     Posting,
+    PostingExtraction,
     Question,
     RelevanceDecision,
     RunStatus,
@@ -119,6 +120,13 @@ class FakePhase1Model:
     ) -> list[RelevanceDecision]:
         return []
 
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]:
+        return []
+
 
 def _offline_empty_client() -> AdzunaClient:
     transport = httpx.MockTransport(
@@ -131,12 +139,18 @@ def _offline_empty_client() -> AdzunaClient:
         sleep_fn=lambda _: None,
     )
 
-
     def classify_relevance(
         self,
         request: HiringRequest,
         postings: list[Posting],
     ) -> list[RelevanceDecision]:
+        return []
+
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]:
         return []
 
 

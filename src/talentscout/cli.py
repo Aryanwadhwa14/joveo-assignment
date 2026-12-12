@@ -19,6 +19,7 @@ from talentscout.schemas import (
     ClarificationTurn,
     HiringRequest,
     Posting,
+    PostingExtraction,
     Question,
     RelevanceDecision,
     SearchArgs,
@@ -136,6 +137,13 @@ class _DemoOfflineModel:
             )
             for p in postings
         ]
+
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]:
+        return [PostingExtraction(posting_id=p.canonical_id) for p in postings]
 
 
 def run_interactive(

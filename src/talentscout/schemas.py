@@ -205,3 +205,93 @@ class ToolResult(BaseModel):
     attempt: SearchAttempt
     postings: list[Posting] = Field(default_factory=list)
     warning: RunWarning | None = None
+
+
+class SkillEvidence(BaseModel):
+    skill: str = Field(min_length=1, max_length=80)
+    evidence_span: str = Field(min_length=1, max_length=200)
+
+
+class PayExtraction(BaseModel):
+    min_amount: float | None = Field(default=None, ge=0)
+    max_amount: float | None = Field(default=None, ge=0)
+    currency: str | None = Field(default=None, max_length=8)
+    period: Literal["annual", "monthly", "weekly", "hourly", "unknown"] = "unknown"
+    is_full_time: bool | None = None
+    evidence_span: str | None = Field(default=None, max_length=200)
+
+
+class PostingExtraction(BaseModel):
+    posting_id: str = Field(min_length=1, max_length=160)
+    skills: list[SkillEvidence] = Field(default_factory=list, max_length=25)
+    pay: PayExtraction | None = None
+    employer_evidence: str | None = Field(default=None, max_length=200)
+    date_evidence: str | None = Field(default=None, max_length=64)
+
+
+class BatchExtractionOutput(BaseModel):
+    records: list[PostingExtraction] = Field(default_factory=list)
+
+
+class BatchResult(BaseModel):
+    batch_index: int = Field(ge=0)
+    input_ids: list[str] = Field(default_factory=list)
+    records: list[PostingExtraction] = Field(default_factory=list)
+    failed_ids: list[str] = Field(default_factory=list)
+    status: Literal["ok", "partial", "failed"] = "ok"
+    error: str | None = Field(default=None, max_length=300)
+
+
+class SkillStat(BaseModel):
+    skill: str
+    count: int = Field(ge=0)
+    analyzed_denominator: int = Field(ge=0)
+    relevant_denominator: int = Field(ge=0)
+    share_of_analyzed: float = Field(ge=0.0, le=1.0)
+    confidence: Literal["High", "Medium", "Low"]
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class EmployerStat(BaseModel):
+    employer: str
+    count: int = Field(ge=1)
+    evidence_ids: list[str] = Field(default_factory=list)
+
+
+class CompensationStats(BaseModel):
+    currency: str | None = None
+    disclosed_count: int = Field(ge=0)
+    usable_count: int = Field(ge=0)
+    disclosure_coverage: float = Field(ge=0.0, le=1.0)
+    q1: float | None = None
+    median: float | None = None
+    q3: float | None = None
+    confidence: Literal["High", "Medium", "Low"]
+    evidence_ids: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    excluded_reasons: dict[str, int] = Field(default_factory=dict)
+
+
+class OutlookSummary(BaseModel):
+    label: Literal["Favourable", "Competitive", "Hard to fill"]
+    reason: str = Field(min_length=1, max_length=400)
+    confidence: Literal["High", "Medium", "Low"]
+
+
+class MarketMetrics(BaseModel):
+    raw_fetched_count: int = Field(ge=0)
+    deduped_count: int = Field(ge=0)
+    relevant_count: int = Field(ge=0)
+    analyzed_count: int = Field(ge=0)
+    failed_analysis_count: int = Field(ge=0)
+    recent_14d_count: int = Field(ge=0)
+    known_dates_count: int = Field(ge=0)
+    distinct_employers_count: int = Field(ge=0)
+    top_employers: list[EmployerStat] = Field(default_factory=list)
+    skills: list[SkillStat] = Field(default_factory=list)
+    compensation: CompensationStats
+    demand_confidence: Literal["High", "Medium", "Low"]
+    outlook: OutlookSummary
+    evidence_ids: list[str] = Field(default_factory=list)
+    scope: str
+    collection_status: Literal["complete", "partial", "empty", "failed"]

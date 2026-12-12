@@ -16,6 +16,7 @@ from talentscout.schemas import (
     ClarificationTurn,
     HiringRequest,
     Posting,
+    PostingExtraction,
     RelevanceDecision,
     SearchArgs,
     SearchPlan,
@@ -147,6 +148,13 @@ class FakeGatherModel:
                 )
             )
         return decisions
+
+    def extract_batch(
+        self,
+        request: HiringRequest,
+        postings: list[Posting],
+    ) -> list[PostingExtraction]:
+        return [PostingExtraction(posting_id=p.canonical_id) for p in postings]
 
 
 def test_adzuna_transport_errors_and_secret_redaction() -> None:

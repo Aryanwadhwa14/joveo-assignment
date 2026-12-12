@@ -29,6 +29,7 @@ class TalentScoutState(TypedDict):
     postings: dict[str, dict[str, Any]]
     relevance: dict[str, dict[str, Any]]
     relevant_ids: list[str]
+    planned_batches: list[list[str]]
     batch_results: list[dict[str, Any]]
     aggregate: dict[str, Any] | None
     brief: dict[str, Any] | None
@@ -68,6 +69,7 @@ def create_initial_state(
         "postings": {},
         "relevance": {},
         "relevant_ids": [],
+        "planned_batches": [],
         "batch_results": [],
         "aggregate": None,
         "brief": None,
