@@ -1,13 +1,13 @@
 {
   "scope": "Data Analyst, Bangalore, India",
-  "generated_at": "2026-12-12T20:55:14.717563+00:00",
-  "summary": "The Bangalore talent market for Data Analysts exhibits steady activity with 41 relevant postings from 36 distinct employers. Salary disclosures are limited to 5 postings, reflecting a Q1 of 1100000.0, median of 1100000.0, and Q3 of 1450000.0 INR.",
+  "generated_at": "2026-12-12T21:25:19.490113+00:00",
+  "summary": "The market for Data Analysts in Bangalore shows active employer demand with 46 relevant postings tracked across 40 distinct companies. Salary disclosure coverage is limited, but available compensation figures offer a baseline for negotiations in the region.",
   "insights": [
     {
       "metric_key": "demand",
-      "finding": "Observed 41 relevant postings across 36 distinct employers in Bangalore.",
+      "finding": "Observed 46 relevant postings from 40 distinct employers in Bangalore, indicating a diversified hiring landscape.",
       "confidence": "Medium",
-      "evidence_count": 41,
+      "evidence_count": 46,
       "evidence_ids": [
         "adzuna:5983734064",
         "adzuna:5969568911",
@@ -15,47 +15,16 @@
         "adzuna:5987239980",
         "adzuna:5972370915",
         "adzuna:5982300432",
+        "adzuna:5982438950",
         "adzuna:5964774530",
         "adzuna:6000805227",
-        "adzuna:6001461608",
-        "adzuna:5972408749",
-        "adzuna:5979238099",
-        "adzuna:5995666089",
-        "adzuna:6000804540",
-        "adzuna:5996767200",
-        "adzuna:5987233012",
-        "adzuna:5988869393",
-        "adzuna:5996252513",
-        "adzuna:5997996462",
-        "adzuna:5991319463",
-        "adzuna:5986177203",
-        "adzuna:5970531286",
-        "adzuna:5994548741",
-        "adzuna:5973111570",
-        "adzuna:5990723811",
-        "adzuna:5987462482",
-        "adzuna:5964494066",
-        "adzuna:5983333533",
-        "adzuna:6000805333",
-        "adzuna:5975254354",
-        "adzuna:5963084588",
-        "adzuna:5963463980",
-        "adzuna:5964782207",
-        "adzuna:5988869388",
-        "adzuna:5993508417",
-        "adzuna:6001429083",
-        "adzuna:5967974292",
-        "adzuna:5972595057",
-        "adzuna:5986479610",
-        "adzuna:5993356835",
-        "adzuna:5996255177",
-        "adzuna:5984919007"
+        "adzuna:6001461608"
       ],
-      "caveat": null
+      "caveat": "Job postings represent active employer intent and do not measure total candidate supply."
     },
     {
       "metric_key": "compensation",
-      "finding": "Compensation data is sparse with only 5 disclosed usable counts, indicating a median of 1100000.0 INR.",
+      "finding": "Compensation data was disclosed in 5 postings, revealing a median of 1450000 INR.",
       "confidence": "Low",
       "evidence_count": 5,
       "evidence_ids": [
@@ -63,23 +32,22 @@
         "adzuna:5997996462",
         "adzuna:5964494066",
         "adzuna:5963084588",
-        "adzuna:5967974292"
+        "adzuna:5989786317"
       ],
-      "caveat": "Low disclosure coverage means figures may not represent the entire market."
+      "caveat": "Low disclosure coverage may skew compensation insights."
     },
     {
       "metric_key": "skills",
-      "finding": "Top requested skills include Data Analytics and SQL across multiple postings.",
+      "finding": "Data Analytics is the most frequently mentioned skill across the analyzed job postings.",
       "confidence": "Low",
-      "evidence_count": 7,
+      "evidence_count": 46,
       "evidence_ids": [
         "adzuna:6000805227",
         "adzuna:5988869393",
+        "adzuna:5986177203",
         "adzuna:5988869388",
-        "adzuna:5993356835",
-        "adzuna:5983734064",
-        "adzuna:5996767200",
-        "adzuna:5964494066"
+        "adzuna:5989786317",
+        "adzuna:5993356835"
       ],
       "caveat": null
     }
@@ -88,42 +56,376 @@
     "title": "Data Analyst",
     "salary_band": {
       "q1": 1100000.0,
-      "median": 1100000.0,
-      "q3": 1450000.0,
+      "median": 1450000.0,
+      "q3": 1500000.0,
       "currency": "INR",
-      "period": "yearly"
+      "period": "annual"
     },
     "currency": "INR",
-    "period": "yearly",
+    "period": "annual",
     "top_skills": [
       "Data Analytics",
-      "SQL",
+      "Data Science",
+      "Artificial Intelligence",
       "Business Intelligence",
-      "Power BI",
-      "Python"
+      "Data Modeling",
+      "SQL"
     ],
-    "rationale": "Recommendations are based on observed market demand, skill frequencies, and available salary disclosures for Data Analyst roles in Bangalore."
+    "rationale": "Based on observed market demand and salary benchmarks in Bangalore, incorporating top requested skills like Data Analytics and SQL will ensure competitive positioning."
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "Observed 41 relevant postings across 36 employers. Job ads alone do not measure candidate supply or actual time-to-hire.",
+    "reason": "Observed 46 relevant postings across 40 employers. Job ads alone do not measure candidate supply or actual time-to-hire.",
     "confidence": "Medium"
   },
   "run_notes": {
     "questions_answers": [],
     "counts": {
       "raw_fetched": 50,
-      "deduped": 49,
-      "relevant": 41,
-      "analyzed": 41,
+      "deduped": 50,
+      "relevant": 46,
+      "analyzed": 46,
       "failed_analysis": 0,
       "disclosed_pay": 5,
       "usable_pay": 5
     },
     "dates": {
-      "started_at": "2026-12-12T20:54:47.187555+00:00",
-      "known_dates": 41,
-      "recent_14d": 27
+      "started_at": "2026-12-12T21:24:54.420185+00:00",
+      "known_dates": 46,
+      "recent_14d": 31
+    },
+    "top_employers": [
+      {
+        "employer": "Eurofins GSC IT DC",
+        "count": 3
+      },
+      {
+        "employer": "Euromonitor",
+        "count": 2
+      },
+      {
+        "employer": "HyrHub",
+        "count": 2
+      },
+      {
+        "employer": "IBM",
+        "count": 2
+      },
+      {
+        "employer": "Smiths Detection",
+        "count": 2
+      },
+      {
+        "employer": "3M",
+        "count": 1
+      },
+      {
+        "employer": "7-Eleven Global Solution Center – India",
+        "count": 1
+      },
+      {
+        "employer": "Aditi Tech Consulting Private Limited",
+        "count": 1
+      },
+      {
+        "employer": "Cisco",
+        "count": 1
+      },
+      {
+        "employer": "Cushman & Wakefield",
+        "count": 1
+      }
+    ],
+    "skill_frequencies": [
+      {
+        "skill": "Data Analytics",
+        "count": 6,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.1304,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Science",
+        "count": 4,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.087,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "count": 3,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0652,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Business Intelligence",
+        "count": 3,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0652,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Modeling",
+        "count": 3,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0652,
+        "confidence": "Low"
+      },
+      {
+        "skill": "SQL",
+        "count": 3,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0652,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Automation",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Clinical Data Analysis",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Credit Risk",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Analysis",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Engineering",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Governance",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Power BI",
+        "count": 2,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0435,
+        "confidence": "Low"
+      },
+      {
+        "skill": "AI",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Apache Spark",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Blockchain Research",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Business Analysis",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "CRM",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "DAX",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Management",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Mining",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Pipelines",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Quality",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Visualization",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Warehousing",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Databricks",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Financial Analysis",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Master Data Management",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "PL/SQL",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Power Query",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Python",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Risk Analytics",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "SAP",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "SAS",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Salesforce",
+        "count": 1,
+        "analyzed_denominator": 46,
+        "relevant_denominator": 46,
+        "share_of_analyzed": 0.0217,
+        "confidence": "Low"
+      }
+    ],
+    "compensation_summary": {
+      "currency": "INR",
+      "disclosed_count": 5,
+      "usable_count": 5,
+      "disclosure_coverage": 0.1087,
+      "q1": 1100000.0,
+      "median": 1450000.0,
+      "q3": 1500000.0
     },
     "searches": [
       {
@@ -132,7 +434,7 @@
         "country_code": "in",
         "page": 1,
         "max_days_old": 30,
-        "timestamp": "2026-12-12T20:54:49.806323+00:00",
+        "timestamp": "2026-12-12T21:24:56.665462+00:00",
         "results_count": 50,
         "provider_count": 213,
         "status": "ok",
@@ -157,7 +459,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-01T07:05:49Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5969568911",
@@ -166,7 +468,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-18T06:48:50Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5989783492",
@@ -175,7 +477,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-04T22:07:50Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5987239980",
@@ -184,7 +486,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5987239980?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-03T09:43:44Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5972370915",
@@ -193,7 +495,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-20T09:33:51Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5982300432",
@@ -202,7 +504,16 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5982300432?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-29T09:41:51Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5982438950",
+      "title": "Data Analyst",
+      "employer": "IBM",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5982438950?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-29T12:43:51Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5964774530",
@@ -211,7 +522,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5964774530?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-13T22:20:16Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:6000805227",
@@ -220,7 +531,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-12T12:46:17Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:6001461608",
@@ -229,7 +540,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-12T22:34:04Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5972408749",
@@ -238,7 +549,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-20T09:41:04Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5979238099",
@@ -247,7 +558,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5979238099?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-26T12:42:37Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5995666089",
@@ -256,7 +567,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5995666089?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-09T12:44:10Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:6000804540",
@@ -265,7 +576,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-12T12:46:12Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5996767200",
@@ -274,7 +585,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-10T07:20:23Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5987233012",
@@ -283,7 +594,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-03T09:40:21Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5988869393",
@@ -292,7 +603,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-04T07:24:41Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5996252513",
@@ -301,7 +612,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5996252513?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-09T22:13:58Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5997996462",
@@ -310,7 +621,7 @@
       "location": "Richmond Town, Bangalore",
       "source_url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-10T20:50:04Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5991319463",
@@ -319,7 +630,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5991319463?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-05T22:11:21Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5986177203",
@@ -328,7 +639,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-02T18:18:10Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5970531286",
@@ -337,7 +648,7 @@
       "location": "Indiranagar, Bangalore",
       "source_url": "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-18T22:11:44Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5994548741",
@@ -346,7 +657,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-08T18:22:15Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5973111570",
@@ -355,7 +666,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5973111570?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-20T22:34:58Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5990723811",
@@ -364,7 +675,7 @@
       "location": "Ramakrishna Hegde Nagar, Bangalore",
       "source_url": "https://www.adzuna.in/details/5990723811?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-05T12:41:12Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5987462482",
@@ -373,7 +684,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-03T12:43:48Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5964494066",
@@ -382,7 +693,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-13T18:33:17Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5983333533",
@@ -391,7 +702,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5983333533?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-30T18:17:20Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:6000805333",
@@ -400,7 +711,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-12T12:46:18Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5975254354",
@@ -409,7 +720,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5975254354?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-22T22:25:15Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5963084588",
@@ -418,7 +729,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5963084588?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-12T18:32:49Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5963463980",
@@ -427,7 +738,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5963463980?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-12T22:20:31Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5964782207",
@@ -436,7 +747,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5964782207?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-13T22:28:07Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5988869388",
@@ -445,7 +756,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-04T07:24:41Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5993508417",
@@ -454,7 +765,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5993508417?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-07T22:08:56Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:6001429083",
@@ -463,16 +774,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-12T22:10:19Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
-    },
-    {
-      "canonical_id": "adzuna:5967974292",
-      "title": "Business Analyst Data Analyst JobID JC0015828",
-      "employer": "WLEN WorldJobs LLP",
-      "location": "Bangalore, Karnataka",
-      "source_url": "https://www.adzuna.in/details/5967974292?utm_medium=api&utm_source=ba05a099",
-      "created_at": "2026-11-16T22:16:20Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5972595057",
@@ -481,7 +783,25 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5972595057?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-20T12:35:39Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5970562569",
+      "title": "Data Science Analyst",
+      "employer": "eBay",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5970562569?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-18T22:33:07Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5987835937",
+      "title": "Data Management Analyst",
+      "employer": "Weekday AI",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5987835937?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-03T18:19:12Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5986479610",
@@ -490,7 +810,16 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5986479610?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-02T22:25:57Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5989786317",
+      "title": "Data Management Analyst",
+      "employer": "Weekday",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5989786317?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-04T22:10:07Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5993356835",
@@ -499,7 +828,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-07T18:20:57Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5996255177",
@@ -508,7 +837,7 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-09T22:16:01Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     },
     {
       "canonical_id": "adzuna:5984919007",
@@ -517,7 +846,25 @@
       "location": "Bangalore, Karnataka",
       "source_url": "https://www.adzuna.in/details/5984919007?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-01T22:41:19Z",
-      "fetched_at": "2026-12-12T20:54:49.806323+00:00"
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5985833675",
+      "title": "Data Science Analyst - Cigna Healthcare",
+      "employer": "The Cigna Group",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5985833675?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-02T12:45:09Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5965395340",
+      "title": "Sr. Data Research Analyst II",
+      "employer": "RELX INC",
+      "location": "Bangalore, Karnataka",
+      "source_url": "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-14T12:32:14Z",
+      "fetched_at": "2026-12-12T21:24:56.665462+00:00"
     }
   ],
   "is_degraded": false,

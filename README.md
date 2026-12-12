@@ -14,7 +14,10 @@ flowchart TD
   D --> C
   C -->|"needs_input or cancelled"| X["needs_input_stop"]
   C -->|"clear"| E["plan_search"]
-  E --> F["agent_decide_tool"]
+  E -->|"approve_plan"| PA["plan_approval_interrupt"]
+  PA -->|"gather"| F["agent_decide_tool"]
+  PA -->|"stop"| X
+  E -->|"gather"| F
   F -->|"valid tool call"| G["execute_jobs_tool"]
   G --> H["normalize_dedupe_filter"]
   H --> I{"enough or budget?"}
@@ -22,7 +25,7 @@ flowchart TD
   I -->|"too few and retry available"| J["broaden_search"]
   J --> F
   I -->|"enough or exhausted"| K["prepare_batches"]
-  K --> L["analyze_batch"]
+  K -->|"LangGraph Send fan-out"| L["analyze_batch"]
   L --> M["aggregate"]
   M --> N["generate_brief"]
   N --> O["validate_evidence_and_export"]
@@ -31,10 +34,10 @@ flowchart TD
 ```
 
 ### Key Engineering Properties
-- **Real LangGraph HITL (`interrupt()` + `Command(resume=...)`):** Ambiguous requests pause at `clarify_interrupt` and resume on the exact same `thread_id` via `InMemorySaver`. Question assessment and `interrupt()` are separated so node replay on resume never duplicates external calls or counters.
-- **Model-Driven `@tool` Dispatch with Deterministic Guards:** The LLM selects queries via `bind_tools([search_jobs])`; Python enforces country mapping, budget caps (`max_round_calls`, `max_api_calls`), duplicate-query blocking, and bounded broadening (max 2 rounds without altering explicit city or seniority).
-- **LLM Semantics, Python Math:** The LLM extracts per-posting skills (with verbatim evidence spans) and pay signals across bounded batches (`<= 40` postings and `<= 24k` chars per batch). Python performs deduplication, skill alias canonicalization (`PostgreSQL`, `JavaScript` vs `Java`), unit normalization, inclusive Q1/median/Q3 quantiles, confidence thresholds, and outlook policy.
-- **Fact-Checked Brief & Parity Exports:** `MarketBrief` is validated against canonical `MarketMetrics` with up to 2 repair retries and a deterministic degraded fallback. JSON and Markdown exports render from the same validated object.
+- **Two-Stage LangGraph HITL (`interrupt()` + `Command(resume=...)`):** Ambiguous requests pause at `clarify_interrupt` and resume on the same `thread_id`; optional `plan_approval_interrupt` lets users approve, edit, or cancel the search plan before gathering.
+- **Model-Driven `@tool` Dispatch with Deterministic Guards:** The LLM selects queries via `bind_tools([search_jobs])`; Python enforces plan-variant/location/window validation, physical HTTP budget caps inside retries, duplicate-query blocking, and bounded broadening (max 2 rounds without altering explicit city or seniority).
+- **LangGraph `Send` Parallel Batching & `InMemoryStore`:** `prepare_batches` fans out via `Send` into bounded-concurrency `analyze_batch` workers and fans into deterministic `aggregate`. `InMemoryStore` retains explicitly saved user preferences (`currency`, `default_work_mode`, `preferred_location`) in isolated `("users", user_id, "preferences")` namespaces without overriding explicit request constraints.
+- **Fact-Checked Brief & Parity Exports:** `MarketBrief` is validated against canonical `MarketMetrics` (counts, confidence tags, currency, period, grounded skills, evidence IDs) with up to 2 repair retries and a deterministic degraded fallback. JSON and Markdown exports render from the same validated object.
 
 ## Tested Environment & Versions
 - **Python:** `3.13.5` (`langgraph==1.3.3`, `langchain==1.6.0`, `langchain-google-genai==4.6.0`, `pydantic==2.14.4`, `httpx==0.29.0`, `fastapi==0.168.0`, `uvicorn==0.56.0`, `pytest==9.2.0`, `ruff==0.17.7`)
@@ -95,8 +98,13 @@ npm --prefix frontend run build
 
 ## Sample Runs
 Genuine live sample outputs (metadata and aggregates only; no raw job descriptions or secrets) are saved in:
-- `samples/clear/` (`Data Analyst, Bangalore` — `complete`, 41 relevant postings)
-- `samples/ambiguous/` (`Engineer, Texas` → clarified via `interrupt()` / `Command(resume=...)` to `Software Engineer, Austin` — `complete`, 11 relevant postings)
+- `samples/clear/` (`Data Analyst, Bangalore` — `complete`, 46 relevant postings)
+- `samples/ambiguous/` (`Engineer, Texas` → clarified via `interrupt()` / `Command(resume=...)` to `Software Engineer, Austin` — `partial`, 34 relevant postings)
+
+## Deployment & Hardening
+- Containerized with [Dockerfile](file:///d:/Aryan/Joveo-assignment/Dockerfile), [frontend/Dockerfile](file:///d:/Aryan/Joveo-assignment/frontend/Dockerfile), and [docker-compose.yml](file:///d:/Aryan/Joveo-assignment/docker-compose.yml) (single `--workers 1` process while `InMemorySaver` holds HITL checkpoints).
+- FastAPI enforces per-client sliding-window rate limiting (`TALENT_SCOUT_RATE_LIMIT_PER_MIN=20`), bounded concurrent runs (`TALENT_SCOUT_MAX_CONCURRENT_RUNS=4`), `409` stale-revision guards, and server-side-only credentials (`TALENTSCOUT_API_ORIGIN` proxy).
+- Automated offline CI runs on every push/PR via `.github/workflows/ci.yml`.
 
 ## Known Limitations & Attribution
 - **In-memory checkpointer:** `InMemorySaver` resets when the API process restarts; the UI detects expired `404` sessions cleanly.

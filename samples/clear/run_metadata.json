@@ -1,7 +1,7 @@
 {
   "run_id": "sample-clear-live",
   "status": "complete",
-  "started_at": "2026-12-12T20:54:47.187555+00:00",
+  "started_at": "2026-12-12T21:24:54.420185+00:00",
   "raw_request": "Data Analyst, Bangalore",
   "request": {
     "role": "Data Analyst",
@@ -24,7 +24,7 @@
       "country_code": "in",
       "page": 1,
       "max_days_old": 30,
-      "timestamp": "2026-12-12T20:54:49.806323+00:00",
+      "timestamp": "2026-12-12T21:24:56.665462+00:00",
       "results_count": 50,
       "provider_count": 213,
       "status": "ok",

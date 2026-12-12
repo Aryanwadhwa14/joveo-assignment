@@ -5,9 +5,9 @@ TalentScout AI turns a hiring request into a traceable, decision-ready talent-ma
 
 The graph executes six stages:
 1. **Intake & Clarification (`intake` → `assess_request` ↔ `clarify_interrupt` → `needs_input_stop`):** Evaluates whether the request specifies a concrete role and geography.
-2. **Search Planning (`plan_search`):** Produces 1–3 title variants, verified Adzuna country code, date window, and immutable user constraints.
-3. **Model-Driven Gathering (`agent_decide_tool` → `execute_jobs_tool` → `normalize_dedupe_filter` ↔ `broaden_search`):** The LLM selects untried queries via a bound `@tool` (`search_jobs`). Deterministic guards enforce budgets, block duplicate queries, deduplicate postings (`provider_id` → canonical URL → normalized title/employer/location/description fingerprint), and broaden at most twice (variants first, then date window up to 60/90 days) without altering explicit city or seniority.
-4. **Bounded Batch Extraction (`prepare_batches` → `analyze_batch`):** Splits relevant postings into batches (`<= 40` postings and `<= 24,000` chars) so 200+ postings never overflow context, rejects unknown/duplicate IDs, and verifies skill evidence spans against posting text.
+2. **Search Planning & Optional Plan Approval (`plan_search` → `plan_approval_interrupt`):** Produces 1–3 title variants, verified Adzuna country code, date window, and immutable user constraints, with an optional second `interrupt()` to approve, edit, or cancel the plan.
+3. **Model-Driven Gathering (`agent_decide_tool` → `execute_jobs_tool` → `normalize_dedupe_filter` ↔ `broaden_search`):** The LLM selects untried queries via a bound `@tool` (`search_jobs`). Deterministic guards validate arguments against the approved plan, enforce physical HTTP retry budgets, block duplicate queries, deduplicate postings (`provider_id` → canonical URL → fallback fingerprint only when `provider_id` is absent), and broaden at most twice without altering explicit city or seniority.
+4. **Parallel Bounded Batch Extraction (`prepare_batches` → LangGraph `Send` → `analyze_batch`):** Splits relevant postings into batches (`<= 40` postings and `<= 24,000` chars), fans out via LangGraph `Send` into bounded-concurrency workers with `operator.add` reducer, rejects unknown/duplicate IDs, and verifies skill evidence spans.
 5. **Deterministic Aggregation (`aggregate`):** Computes `MarketMetrics` (demand, recency, top employers, canonical skills counted once per posting, compensation quartiles excluding predicted pay and unverified hourly/mixed-currency entries, confidence, and outlook).
 6. **Brief & Parity Export (`generate_brief` → `validate_evidence_and_export`):** Fact-checks `MarketBrief` against `MarketMetrics` (up to 2 repair retries + deterministic degraded fallback) and renders JSON and Markdown from the same validated object.
 
@@ -19,8 +19,8 @@ Ambiguous requests (e.g., `"Engineer, Texas"`) route to `clarify_interrupt`, whi
 - **Prompt injection & hallucination:** Job descriptions are HTML-stripped, length-capped, and delimited as `<untrusted_postings>`. Hallucinated posting IDs, ungrounded skills, and `MarketBrief` metric mismatches are rejected/repaired or fall back to a deterministic metrics brief.
 - **Analytical honesty:** Predicted salaries (`salary_is_predicted`) and mixed currencies without FX are excluded; `Favourable` outlook is never inferred from low vacancy counts without independent candidate-supply data.
 
-## 4. Next Steps
-1. Swap `InMemorySaver` for `SqliteSaver` or Postgres checkpointer for multi-worker/restart durability.
-2. Add SSE streaming of graph stage events and opt-in `Send` parallel batch execution.
-3. Integrate verified FX rates if multi-currency comparison is required.
+## 4. Long-Term Memory, Hardening & Next Steps
+- **Long-Term Memory:** `InMemoryStore` persists explicitly approved `UserPreferences` (`currency`, `default_work_mode`, `preferred_location`) in isolated `("users", user_id, "preferences")` namespaces separate from `InMemorySaver` checkpoints; explicit request constraints always override remembered preferences.
+- **Production Hardening:** FastAPI applies sliding-window rate limiting, bounded concurrent run semaphores, and Dockerfiles (`--workers 1` for `InMemorySaver`), while Next.js proxies `/api/backend/*` server-side.
+- **Next Steps:** Swap `InMemorySaver`/`InMemoryStore` for durable Postgres persistence (`PostgresSaver`/`PostgresStore`) for multi-worker scaling and add verified FX conversion for multi-currency briefs.
 

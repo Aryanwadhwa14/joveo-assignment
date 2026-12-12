@@ -1,8 +1,23 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 6 — Final Deliverables and Rehearsal (Complete)
+- **Phase:** Phase 7 — Final Assessment Compliance, Recommended Features, and Production Hardening (Complete)
 - **Date:** 2026-12-13
+
+## Phase 7 Completed Tasks & Files Changed
+- **Task 1 (`80f795f`):** Fixed insufficient-sample routing/status (`insufficient_relevant_sample` warning + `partial` status when `< sufficiency_threshold`), enforced `remaining_budget` inside `AdzunaClient` retries, validated `search_jobs` args against approved `SearchPlan`, fixed `dedupe_postings` fallback fingerprint so distinct `provider_id`s are never merged, strengthened `validate_brief_against_metrics` (counts, confidence, currency, period, canonical skills), and included top employers, recency, disclosure rate, skill frequencies, Q&A, and limitations in both JSON & Markdown (`tests/test_phase7_task1_regression.py`).
+- **Task 2 (`1a10caf`):** Added second HITL `interrupt()` (`plan_approval_interrupt_node`, approve/edit/cancel) across `graph.py`, `api.py`, `cli.py`, and `ScoutWorkspace.tsx` (`tests/test_phase7_task2_plan_approval.py`).
+- **Task 3 (`e214562`):** Implemented LangGraph `Send` fan-out/fan-in (`fan_out_batches`, `BatchWorkerState`, `operator.add` reducer on `batch_results`, bounded concurrency semaphore, deterministic `batch_index` sorting) tested with 201 postings (`tests/test_phase7_task3_parallel_send.py`).
+- **Task 4 (`f3d83c5`):** Implemented LangGraph `InMemoryStore` user preferences (`currency`, `default_work_mode`, `preferred_location`) in isolated `("users", user_id, "preferences")` namespaces with explicit request override (`GET/PUT /preferences`, `tests/test_phase7_task4_store.py`).
+- **Task 5 (`a7fbe37`):** Added per-client sliding-window rate limiter, concurrent run semaphore, `Dockerfile`, `frontend/Dockerfile`, `frontend/.env.example`, `docker-compose.yml`, and security tests (`tests/test_phase7_task5_security.py`).
+- **Task 6:** Added `.github/workflows/ci.yml`, regenerated genuine live samples (`samples/clear/` `complete` 46 relevant; `samples/ambiguous/` `partial` 34 relevant), and updated `README.md`, `docs/writeup.md`, and `Memory.md`.
+
+## Verification Results (Phase 7)
+- `ruff check src tests`: `All checks passed!` (0 errors).
+- `pytest -v` (offline): `35 passed, 1 skipped in 8.07s`.
+- `RUN_LIVE_SMOKE=1 pytest tests/test_live_smoke.py -v`: `1 passed in 1.40s`.
+- `npm --prefix frontend run typecheck` / `lint` / `build`: 0 errors, 0 warnings, production build succeeded (`/` 2.25 kB, `/scout` 3.82 kB).
+- **Blocked:** Automated browser screenshots & browser E2E (`DevToolsActivePort` not present in Chrome profile).
 
 ## Phase 6 Completed Tasks & Files Changed
 - `samples/clear/`: Genuine live run (`Data Analyst, Bangalore`, `gemini-3.5-flash-lite` + Adzuna `in`) saved `brief.json`, `brief.md`, `questions.json`, `run_metadata.json` (`status=complete`, `relevant=41`, `outlook=Competitive`).

@@ -1,13 +1,13 @@
 {
   "scope": "Software Engineer, Austin, Texas, United States",
-  "generated_at": "2026-12-12T20:55:32.744801+00:00",
-  "summary": "This talent brief analyzes 11 relevant job postings for Software Engineers in Austin, Texas. Findings indicate limited active listings with disclosed compensation data available for a portion of the sample.",
+  "generated_at": "2026-12-12T21:26:28.652760+00:00",
+  "summary": "Observed 34 relevant postings for Software Engineer, Austin, Texas, United States (collection status: complete). Hiring outlook is Competitive (Medium confidence); findings reflect sampled job advertisements only.",
   "insights": [
     {
       "metric_key": "demand",
-      "finding": "Observed 11 relevant job postings across 9 distinct employers in the Austin market.",
-      "confidence": "Low",
-      "evidence_count": 11,
+      "finding": "Observed 34 unique relevant postings across 21 distinct employers.",
+      "confidence": "Medium",
+      "evidence_count": 34,
       "evidence_ids": [
         "adzuna:5996272974",
         "adzuna:5996272946",
@@ -19,72 +19,96 @@
         "adzuna:5966895741",
         "adzuna:5968756436",
         "adzuna:5992379691",
-        "adzuna:5981041986"
+        "adzuna:5981041986",
+        "adzuna:5981891270",
+        "adzuna:6001338468",
+        "adzuna:6001012042",
+        "adzuna:5997194182",
+        "adzuna:6001359358",
+        "adzuna:5997432173",
+        "adzuna:5999230667",
+        "adzuna:5990582725",
+        "adzuna:5971350147",
+        "adzuna:5971557628",
+        "adzuna:6001190820",
+        "adzuna:5991065174",
+        "adzuna:5981040699",
+        "adzuna:6001209512"
       ],
-      "caveat": "Based on a small sample size of 11 analyzed postings."
+      "caveat": "Sampled postings only; does not measure total market demand."
     },
     {
       "metric_key": "compensation",
-      "finding": "Compensation data was available for 5 postings, showing a median of 188000.0 USD.",
-      "confidence": "Low",
-      "evidence_count": 5,
+      "finding": "Usable annual pay observed in 18/34 relevant postings (USD): Q1 150,750, median 169,050, Q3 183,262.",
+      "confidence": "Medium",
+      "evidence_count": 18,
       "evidence_ids": [
         "adzuna:5996272974",
         "adzuna:5996272946",
         "adzuna:5975947797",
         "adzuna:5994422570",
-        "adzuna:5968756436"
+        "adzuna:5968756436",
+        "adzuna:6001338468",
+        "adzuna:6001012042",
+        "adzuna:6001359358",
+        "adzuna:5997432173",
+        "adzuna:5971557628",
+        "adzuna:6001190820",
+        "adzuna:5999028462",
+        "adzuna:5973565856",
+        "adzuna:5992220861",
+        "adzuna:6000935031",
+        "adzuna:5992068209",
+        "adzuna:5995877229",
+        "adzuna:5978206980"
       ],
-      "caveat": "Disclosure coverage is limited to 45.45 percent of the analyzed sample."
+      "caveat": "Excludes predicted salaries and unverified currency/period entries."
     },
     {
       "metric_key": "skills",
-      "finding": "TypeScript was the most frequently identified skill appearing in 2 postings.",
+      "finding": "Top requested skills across 34 analyzed postings: QA (4/34), software architecture (4/34), AWS (2/34), Full stack web development (2/34), TypeScript (2/34)",
       "confidence": "Low",
-      "evidence_count": 2,
+      "evidence_count": 34,
       "evidence_ids": [
-        "adzuna:5975947797",
-        "adzuna:5992379691"
+        "adzuna:6001338468",
+        "adzuna:6001012042",
+        "adzuna:5997194182",
+        "adzuna:6001359358"
       ],
-      "caveat": "Skill frequencies are drawn from a limited set of analyzed job descriptions."
+      "caveat": "Denominator is 34 analyzed postings."
     }
   ],
   "recommendations": {
     "title": "Software Engineer",
     "salary_band": {
-      "q1": 150000.0,
-      "median": 188000.0,
-      "q3": 200000.0,
+      "q1": 150750.0,
+      "median": 169050.0,
+      "q3": 183262.5,
       "currency": "USD",
-      "period": "yearly"
+      "period": "annual"
     },
     "currency": "USD",
-    "period": "yearly",
+    "period": "annual",
     "top_skills": [
-      "TypeScript",
-      "Python",
-      "C++",
-      "Rust",
-      "DevOps",
-      "Full-Stack",
-      "Linux",
-      "CI",
-      "Algorithms",
-      "Data Structure"
+      "QA",
+      "software architecture",
+      "AWS",
+      "Full stack web development",
+      "TypeScript"
     ],
-    "rationale": "The recommendations align with observed market pay and skill mentions from the 11 analyzed job postings in Austin, Texas."
+    "rationale": "Recommendations are anchored strictly to observed postings and disclosed pay bands."
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "Default Competitive outlook with uncertainty (relevant sample=11, status=complete). Job postings reflect employer demand only and cannot establish candidate supply.",
-    "confidence": "Low"
+    "reason": "Observed 34 relevant postings across 21 employers. Job ads alone do not measure candidate supply or actual time-to-hire.",
+    "confidence": "Medium"
   },
   "run_notes": {
     "questions_answers": [
       {
         "round": 1,
         "questions": [
-          "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)?",
+          "What specific type of engineering role are you looking for (e.g., Software Engineer, Mechanical Engineer)?",
           "Which city in Texas would you like to target?"
         ],
         "answers": {
@@ -95,17 +119,374 @@
     ],
     "counts": {
       "raw_fetched": 100,
-      "deduped": 60,
-      "relevant": 11,
-      "analyzed": 11,
+      "deduped": 100,
+      "relevant": 34,
+      "analyzed": 34,
       "failed_analysis": 0,
-      "disclosed_pay": 5,
-      "usable_pay": 5
+      "disclosed_pay": 18,
+      "usable_pay": 18
     },
     "dates": {
-      "started_at": "2026-12-12T20:55:14.734089+00:00",
-      "known_dates": 11,
-      "recent_14d": 5
+      "started_at": "2026-12-12T21:25:19.503158+00:00",
+      "known_dates": 34,
+      "recent_14d": 22
+    },
+    "top_employers": [
+      {
+        "employer": "Amazon",
+        "count": 6
+      },
+      {
+        "employer": "Oracle",
+        "count": 5
+      },
+      {
+        "employer": "IBM",
+        "count": 2
+      },
+      {
+        "employer": "Jobot",
+        "count": 2
+      },
+      {
+        "employer": "York Spaces Systems",
+        "count": 2
+      },
+      {
+        "employer": "webAI",
+        "count": 2
+      },
+      {
+        "employer": "Amazon Flex",
+        "count": 1
+      },
+      {
+        "employer": "Cirrus Logic",
+        "count": 1
+      },
+      {
+        "employer": "DataAnnotation",
+        "count": 1
+      },
+      {
+        "employer": "Experis",
+        "count": 1
+      }
+    ],
+    "skill_frequencies": [
+      {
+        "skill": "QA",
+        "count": 4,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.1176,
+        "confidence": "Low"
+      },
+      {
+        "skill": "software architecture",
+        "count": 4,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.1176,
+        "confidence": "Low"
+      },
+      {
+        "skill": "AWS",
+        "count": 2,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0588,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Full stack web development",
+        "count": 2,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0588,
+        "confidence": "Low"
+      },
+      {
+        "skill": "TypeScript",
+        "count": 2,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0588,
+        "confidence": "Low"
+      },
+      {
+        "skill": "embedded software",
+        "count": 2,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0588,
+        "confidence": "Low"
+      },
+      {
+        "skill": "real-time software",
+        "count": 2,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0588,
+        "confidence": "Low"
+      },
+      {
+        "skill": ".NET",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": ".NET Core",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "AI coding tools",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "APIs",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "ASP.NET",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Algorithms",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "C#",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "C++",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "CI",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Cloud Infrastructure",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Data Structure",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "DevOps",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Embedded Audio",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Full-Stack Architecture",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Full-Stack Software Engineering",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Linux",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Oracle Cloud Infrastructure",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Python",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Razor Pages",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "Rust",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "back-end",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "cloud infrastructure",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "electronic design automation",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "front-end",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "full-stack",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "full-stack applications",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "high-performance computing",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "machine learning",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "mixed-signal processing",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "real-time audio algorithms",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      },
+      {
+        "skill": "software engineering",
+        "count": 1,
+        "analyzed_denominator": 34,
+        "relevant_denominator": 34,
+        "share_of_analyzed": 0.0294,
+        "confidence": "Low"
+      }
+    ],
+    "compensation_summary": {
+      "currency": "USD",
+      "disclosed_count": 18,
+      "usable_count": 18,
+      "disclosure_coverage": 0.5294,
+      "q1": 150750.0,
+      "median": 169050.0,
+      "q3": 183262.5
     },
     "searches": [
       {
@@ -114,7 +495,7 @@
         "country_code": "us",
         "page": 1,
         "max_days_old": 30,
-        "timestamp": "2026-12-12T20:55:18.581570+00:00",
+        "timestamp": "2026-12-12T21:25:22.668907+00:00",
         "results_count": 50,
         "provider_count": 1052,
         "status": "ok",
@@ -127,9 +508,9 @@
         "country_code": "us",
         "page": 1,
         "max_days_old": 30,
-        "timestamp": "2026-12-12T20:55:22.449354+00:00",
+        "timestamp": "2026-12-12T21:25:27.467263+00:00",
         "results_count": 50,
-        "provider_count": 953,
+        "provider_count": 952,
         "status": "ok",
         "http_attempts": 1,
         "error_detail": null
@@ -150,45 +531,45 @@
       "title": "Confluent - Staff Software Engineer - Infrastructure",
       "employer": "IBM",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5996272974?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3",
+      "source_url": "https://www.adzuna.com/land/ad/5996272974?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3",
       "created_at": "2026-12-09T12:05:45Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5996272946",
       "title": "Confluent Senior Software Engineer II, Secure Compute",
       "employer": "IBM",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5996272946?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=94B383DE8325A9C39CCF333A8B7EE119C0489865",
+      "source_url": "https://www.adzuna.com/land/ad/5996272946?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=94B383DE8325A9C39CCF333A8B7EE119C0489865",
       "created_at": "2026-12-09T12:05:44Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5975947797",
       "title": "Software Engineer",
       "employer": "Jobot",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5975947797?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB",
+      "source_url": "https://www.adzuna.com/land/ad/5975947797?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB",
       "created_at": "2026-11-23T03:56:45Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5994422570",
       "title": "Principal Software Engineer",
       "employer": "Jobot",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5994422570?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=63B44792F286656440A774E891C2791392ECF23C",
+      "source_url": "https://www.adzuna.com/land/ad/5994422570?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=63B44792F286656440A774E891C2791392ECF23C",
       "created_at": "2026-12-08T05:28:05Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5993738720",
       "title": "Software Engineer (part-time work from home) - AI Trainer",
       "employer": "DataAnnotation",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5993738720?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=25AEBC1CB77F9AD1AB84A5E55FFD366F4658AA9E",
+      "source_url": "https://www.adzuna.com/land/ad/5993738720?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=25AEBC1CB77F9AD1AB84A5E55FFD366F4658AA9E",
       "created_at": "2026-12-07T17:47:36Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5964988857",
@@ -197,16 +578,16 @@
       "location": "Austin, Travis County",
       "source_url": "https://www.adzuna.com/details/5964988857?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-13T17:25:12Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5980531765",
       "title": "Software Engineer",
       "employer": "webAI",
       "location": "Austin, Travis County",
-      "source_url": "https://www.adzuna.com/land/ad/5980531765?se=wqE8V2728RGtX7yeciEipw&utm_medium=api&utm_source=ba05a099&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9",
+      "source_url": "https://www.adzuna.com/land/ad/5980531765?se=6u2LinL28RGSCe0hnxOY1A&utm_medium=api&utm_source=ba05a099&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9",
       "created_at": "2026-11-27T04:02:14Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5966895741",
@@ -215,7 +596,7 @@
       "location": "Austin, Travis County",
       "source_url": "https://www.adzuna.com/details/5966895741?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-15T08:44:28Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5968756436",
@@ -224,7 +605,7 @@
       "location": "Austin, Travis County",
       "source_url": "https://www.adzuna.com/details/5968756436?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-17T02:09:30Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5992379691",
@@ -233,7 +614,7 @@
       "location": "Austin, Travis County",
       "source_url": "https://www.adzuna.com/details/5992379691?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-12-06T08:17:20Z",
-      "fetched_at": "2026-12-12T20:55:18.581570+00:00"
+      "fetched_at": "2026-12-12T21:25:22.668907+00:00"
     },
     {
       "canonical_id": "adzuna:5981041986",
@@ -242,9 +623,216 @@
       "location": "Austin, Travis County",
       "source_url": "https://www.adzuna.com/details/5981041986?utm_medium=api&utm_source=ba05a099",
       "created_at": "2026-11-27T14:20:52Z",
-      "fetched_at": "2026-12-12T20:55:22.449354+00:00"
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5981891270",
+      "title": "Jr Software Developer",
+      "employer": "webAI",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5981891270?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=546043B4E2B6F553EA451A0F80A17B222A65AA9A",
+      "created_at": "2026-11-28T10:39:39Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6001338468",
+      "title": "Software Developer 2",
+      "employer": "Oracle",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/6001338468?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-12T09:34:04Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6001012042",
+      "title": "Software Developer 3",
+      "employer": "Oracle",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/6001012042?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-12T05:35:34Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5997194182",
+      "title": "Software Developer 2",
+      "employer": "Oracle",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5997194182?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-10T03:10:39Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6001359358",
+      "title": "Software Developer 2",
+      "employer": "Oracle",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/6001359358?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-12T10:10:50Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5997432173",
+      "title": "Senior Software Developer",
+      "employer": "Oracle",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5997432173?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-10T05:52:04Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5999230667",
+      "title": "AI Coding Tools Expert Contributor - Software Developers & Engineers (Remote, Freelance)",
+      "employer": "NewtonX",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5999230667?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=6D1B4EB0911DDA4E3C48E921FDB764CB136E9F76",
+      "created_at": "2026-12-11T03:07:14Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5990582725",
+      "title": "Strategic Software Development Engineer",
+      "employer": "York Spaces Systems",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5990582725?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-05T00:28:30Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5971350147",
+      "title": "Senior .Net Software Developer",
+      "employer": "Raag Solutions",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5971350147?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-19T03:15:22Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5971557628",
+      "title": "Software Development Engineer, Workshop Studio",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5971557628?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=D1322B8629CB5CBC2B8079CBE6DB116B0E21EC41",
+      "created_at": "2026-11-19T06:44:24Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6001190820",
+      "title": "Software Development Engineer, Workshop Studio",
+      "employer": "Workshop Studio",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/6001190820?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129",
+      "created_at": "2026-12-12T07:55:59Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5991065174",
+      "title": "Autonomy Software Engineer – Software Development",
+      "employer": "York Spaces Systems",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5991065174?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-05T07:41:24Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5981040699",
+      "title": "Senior Principal Software Developer - IC5",
+      "employer": "Oracle Corporation",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5981040699?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-11-27T14:19:30Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6001209512",
+      "title": "Senior Audio Software Development Engineer",
+      "employer": "HP",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/6001209512?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-12T08:05:07Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5999028462",
+      "title": "Remote Software Developer ($200/hr)",
+      "employer": "Turing",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5999028462?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-11T00:39:54Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5973565856",
+      "title": "Software Development Engineer - Silicon Development Infrastructure",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5973565856?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=E81871C1935CC00C387E1E0C6D2BA85B0C2523B5",
+      "created_at": "2026-11-21T00:11:41Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5992220861",
+      "title": "Software Development Engineer II, System Health",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5992220861?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=E40624D8F9D4C768A4C59FCEA94067A7F953E63B",
+      "created_at": "2026-12-06T05:17:45Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:6000935031",
+      "title": "Sr. Software Development Engineer, Agentic AI",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/6000935031?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2",
+      "created_at": "2026-12-12T03:50:27Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5992068209",
+      "title": "Software Development Engineer, Flex Offer Journey",
+      "employer": "Amazon Flex",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5992068209?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=479A7B697B39AAD1CE47C4644B2AFC7CE3F3C076",
+      "created_at": "2026-12-06T01:40:43Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5999248328",
+      "title": "Software Development Engineer- Product Reliability Engineering",
+      "employer": "Visa",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5999248328?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-11T03:19:37Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5989718421",
+      "title": "Full‑Stack Software Developer (FC-50024371)",
+      "employer": "Cirrus Logic",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/details/5989718421?utm_medium=api&utm_source=ba05a099",
+      "created_at": "2026-12-04T10:05:13Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5995877229",
+      "title": "Software Development Engineer, AWS Vulnerability Management (AVM)",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5995877229?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=171D40A7477722087F79A8178259239B27FD5B75",
+      "created_at": "2026-12-09T06:47:33Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
+    },
+    {
+      "canonical_id": "adzuna:5978206980",
+      "title": "Software Development Engineer, AWS Vulnerability Management (AVM)",
+      "employer": "Amazon",
+      "location": "Austin, Travis County",
+      "source_url": "https://www.adzuna.com/land/ad/5978206980?se=WCldjXL28RG4J7NKyxPhew&utm_medium=api&utm_source=ba05a099&v=DEE4D99708A62E210A8FFD1CC5ADFBC67DBC009B",
+      "created_at": "2026-11-25T05:14:45Z",
+      "fetched_at": "2026-12-12T21:25:27.467263+00:00"
     }
   ],
-  "is_degraded": false,
+  "is_degraded": true,
   "attribution": "Job listings sourced via Adzuna API."
 }
