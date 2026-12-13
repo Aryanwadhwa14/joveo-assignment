@@ -1,8 +1,16 @@
 # TalentScout AI — Engineering Memory
 
 ## Current Phase
-- **Phase:** Phase 7 — Final Assessment Compliance, Recommended Features, and Production Hardening (Complete)
+- **Phase:** Phase 8 — Reproducibility, Deployment, and Submission Readiness (Complete)
 - **Date:** 2026-12-13
+
+## Phase 8 Completed Tasks & Files Changed
+- **Task 1 (`d670ccd`):** Added `tests/__init__.py`, updated `pyproject.toml` `pythonpath = ["src", "."]`, and added Python `3.12`/`3.13` matrix to `.github/workflows/ci.yml` to fix `ModuleNotFoundError: No module named 'tests'` on Linux CI.
+- **Task 2 (`9434213`):** Replaced `next/font/google` with `next/font/local` using licensed OFL `.woff2` variable fonts (`@fontsource-variable/manrope`, `@fontsource-variable/inter`, `@fontsource-variable/jetbrains-mono`) in `frontend/src/app/layout.tsx` so `next build` compiles 100% offline.
+- **Task 3 (`1e047d3`):** Replaced Windows `file:///` links in `README.md` with relative GitHub links, separated local vs CI vs deployment status, documented `InMemoryStore` + `InMemorySaver` reset behavior, and explained Austin sample's `brief_degraded_fallback`.
+- **Task 4 (`c15ed0d`):** Replaced build-time `rewrites()` with a runtime Next.js App Router proxy (`frontend/src/app/api/backend/[...path]/route.ts`) and ran full Playwright Chromium E2E + visual verification at `1440×900` and `390×844` (landing tabs, clarification interrupt, plan approval/edit, report, JSON/Markdown downloads, `404` expired session recovery, zero horizontal overflow).
+- **Task 5:** Verified Dockerfiles and `docker-compose.yml` configuration; local Docker daemon/CLI is not installed on this Windows host (documented as blocker for local container smoke test).
+- **Task 6:** Ran full `ruff`, `pytest` (`35 passed, 1 skipped`), `tsc --noEmit`, `next lint`, offline `next build`, Playwright E2E, Deslop (`score: 0`), secret scan (`[]`), and pushed to GitHub to verify Actions CI.
 
 ## Phase 7 Completed Tasks & Files Changed
 - **Task 1 (`80f795f`):** Fixed insufficient-sample routing/status (`insufficient_relevant_sample` warning + `partial` status when `< sufficiency_threshold`), enforced `remaining_budget` inside `AdzunaClient` retries, validated `search_jobs` args against approved `SearchPlan`, fixed `dedupe_postings` fallback fingerprint so distinct `provider_id`s are never merged, strengthened `validate_brief_against_metrics` (counts, confidence, currency, period, canonical skills), and included top employers, recency, disclosure rate, skill frequencies, Q&A, and limitations in both JSON & Markdown (`tests/test_phase7_task1_regression.py`).
