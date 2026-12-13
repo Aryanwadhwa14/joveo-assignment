@@ -6,7 +6,6 @@ import httpx
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
-from tests.test_phase5_api import FakeApiModel, _mock_client
 
 from talentscout.api import create_app
 from talentscout.config import Settings
@@ -14,6 +13,7 @@ from talentscout.graph import build_graph
 from talentscout.schemas import RunStatus
 from talentscout.state import create_initial_state
 from talentscout.tools.adzuna import AdzunaClient
+from tests.test_phase5_api import FakeApiModel, _mock_client
 
 
 def test_plan_approval_interrupt_edit_preserves_city_and_completes() -> None:

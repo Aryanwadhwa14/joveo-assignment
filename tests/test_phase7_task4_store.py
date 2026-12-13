@@ -5,7 +5,6 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
-from tests.test_phase5_api import FakeApiModel, _mock_client
 
 from talentscout.api import create_app
 from talentscout.config import Settings
@@ -13,6 +12,7 @@ from talentscout.graph import build_graph
 from talentscout.nodes.intake import intake_node, load_user_preferences, save_user_preferences
 from talentscout.schemas import UserPreferences, WorkMode
 from talentscout.state import create_initial_state
+from tests.test_phase5_api import FakeApiModel, _mock_client
 
 
 def test_store_preferences_persist_across_runs_and_isolate_users() -> None:

@@ -5,10 +5,10 @@ from __future__ import annotations
 import pathlib
 
 from fastapi.testclient import TestClient
-from tests.test_phase5_api import FakeApiModel, _mock_client
 
 from talentscout.api import create_app
 from talentscout.config import Settings
+from tests.test_phase5_api import FakeApiModel, _mock_client
 
 
 def test_api_enforces_rate_limit() -> None:
