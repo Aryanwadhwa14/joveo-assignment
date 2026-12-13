@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: talentscout-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    numInstances: 1
+    envVars:
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: TALENT_SCOUT_RATE_LIMIT_PER_MIN
+        value: "20"
+      - key: TALENT_SCOUT_MAX_CONCURRENT_RUNS
+        value: "4"
+      - key: TALENT_SCOUT_CORS_ORIGINS
+        sync: false
