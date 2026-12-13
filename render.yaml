@@ -20,3 +20,4 @@ services:
         value: "4"
       - key: TALENT_SCOUT_CORS_ORIGINS
         sync: false
+

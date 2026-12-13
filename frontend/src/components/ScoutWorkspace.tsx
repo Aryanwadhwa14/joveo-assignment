@@ -135,7 +135,7 @@ export function ScoutWorkspace() {
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 409) {
         setErrorMsg("This clarification step was already submitted or is stale. Refreshing state.");
-        getRun(envelope.thread_id).then(setEnvelope).catch(() => {});
+        getRun(envelope.thread_id).then(setEnvelope).catch(() => { });
       } else {
         setErrorMsg(err instanceof Error ? err.message : "Failed to resume run.");
       }
@@ -205,8 +205,7 @@ export function ScoutWorkspace() {
         <div>
           <h1 className={styles.panelTitle}>Talent Market Scout</h1>
           <p className={styles.panelDesc}>
-            Describe the role and market you want to research. If anything is ambiguous, I will
-            ask a quick follow-up before running the analysis.
+            Describe the role and market you want to research.
           </p>
         </div>
 
