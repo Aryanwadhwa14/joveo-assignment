@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 function getBackendOrigin(): string {
   return (process.env.TALENTSCOUT_API_ORIGIN ?? "http://127.0.0.1:8000").replace(/\/$/, "");
