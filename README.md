@@ -98,16 +98,19 @@ npm --prefix frontend run build
 
 ## Sample Runs
 Genuine live sample outputs (metadata and aggregates only; no raw job descriptions or secrets) are saved in:
-- `samples/clear/` (`Data Analyst, Bangalore` — `complete`, 46 relevant postings)
-- `samples/ambiguous/` (`Engineer, Texas` → clarified via `interrupt()` / `Command(resume=...)` to `Software Engineer, Austin` — `partial`, 34 relevant postings)
+- [samples/clear/](samples/clear/) (`Data Analyst, Bangalore` — `complete`, 46 relevant postings)
+- [samples/ambiguous/](samples/ambiguous/) (`Engineer, Texas` → clarified via `interrupt()` / `Command(resume=...)` to `Software Engineer, Austin` — `partial`, 34 relevant postings; `brief_degraded_fallback` triggered after bounded narrative validation retries, returning a deterministic metrics brief)
 
-## Deployment & Hardening
-- Containerized with [Dockerfile](file:///d:/Aryan/Joveo-assignment/Dockerfile), [frontend/Dockerfile](file:///d:/Aryan/Joveo-assignment/frontend/Dockerfile), and [docker-compose.yml](file:///d:/Aryan/Joveo-assignment/docker-compose.yml) (single `--workers 1` process while `InMemorySaver` holds HITL checkpoints).
+## Verification & Deployment Status
+- **Implemented:** All 6 mandatory requirements, all 5 recommended features (two-stage HITL, `Send` parallel batching, `InMemoryStore` preferences, Next.js + FastAPI UI, Docker/rate-limit hardening), and bonus GitHub Actions CI + Deslop gate.
+- **Locally verified:** Offline `pytest` suite, `ruff`, `tsc --noEmit`, `next lint`, offline `next build` (`next/font/local`), live Adzuna smoke test, and two live end-to-end sample runs.
+- **CI:** Automated offline backend (Python 3.12 & 3.13) and frontend builds run via [.github/workflows/ci.yml](.github/workflows/ci.yml).
+- **Deployment:** Containerized with [Dockerfile](Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), and [docker-compose.yml](docker-compose.yml) (single `--workers 1` process while `InMemorySaver` holds HITL checkpoints). Not deployed to a live external cloud URL in this repository; local Docker/compose verification is documented in [Memory.md](Memory.md).
 - FastAPI enforces per-client sliding-window rate limiting (`TALENT_SCOUT_RATE_LIMIT_PER_MIN=20`), bounded concurrent runs (`TALENT_SCOUT_MAX_CONCURRENT_RUNS=4`), `409` stale-revision guards, and server-side-only credentials (`TALENTSCOUT_API_ORIGIN` proxy).
-- Automated offline CI runs on every push/PR via `.github/workflows/ci.yml`.
 
 ## Known Limitations & Attribution
-- **In-memory checkpointer:** `InMemorySaver` resets when the API process restarts; the UI detects expired `404` sessions cleanly.
+- **In-memory persistence:** Both `InMemorySaver` execution checkpoints and `InMemoryStore` user preferences reset when the API process restarts; the UI detects expired `404` sessions cleanly.
 - **Job ads ≠ candidate supply:** Observed counts reflect sampled employer job postings only, not total market vacancies, candidate availability, or time-to-hire.
+- **One-page architecture write-up:** [docs/writeup.md](docs/writeup.md)
 - **Data attribution:** Job listings sourced via the **Adzuna API** (`https://developer.adzuna.com/`).
 
