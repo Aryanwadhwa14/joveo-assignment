@@ -105,7 +105,7 @@ Genuine live sample outputs (metadata and aggregates only; no raw job descriptio
 - **Implemented:** All 6 mandatory requirements, all 5 recommended features (two-stage HITL, `Send` parallel batching, `InMemoryStore` preferences, Next.js + FastAPI UI, Docker/rate-limit hardening), and bonus GitHub Actions CI + Deslop gate.
 - **Locally verified:** Offline `pytest` suite, `ruff`, `tsc --noEmit`, `next lint`, offline `next build` (`next/font/local`), live Adzuna smoke test, and two live end-to-end sample runs.
 - **CI:** Automated offline backend (Python 3.12 & 3.13) and frontend builds run via [.github/workflows/ci.yml](.github/workflows/ci.yml).
-- **Deployment:** Containerized with [Dockerfile](Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), and [docker-compose.yml](docker-compose.yml) (single `--workers 1` process while `InMemorySaver` holds HITL checkpoints). Not deployed to a live external cloud URL in this repository; local Docker/compose verification is documented in [Memory.md](Memory.md).
+- **Deployment:** Live at **https://talentscoutai-sage.vercel.app/** (Vercel Next.js frontend) backed by **https://talentscout-qouh.onrender.com/** (Render Docker FastAPI backend, `--workers 1`), verified end-to-end with live HITL clarification, resume, and Markdown export. Also containerized via [Dockerfile](Dockerfile), [frontend/Dockerfile](frontend/Dockerfile), [docker-compose.yml](docker-compose.yml), and [render.yaml](render.yaml).
 - FastAPI enforces per-client sliding-window rate limiting (`TALENT_SCOUT_RATE_LIMIT_PER_MIN=20`), bounded concurrent runs (`TALENT_SCOUT_MAX_CONCURRENT_RUNS=4`), `409` stale-revision guards, and server-side-only credentials (`TALENTSCOUT_API_ORIGIN` proxy).
 
 ## Known Limitations & Attribution
