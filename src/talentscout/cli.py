@@ -34,8 +34,6 @@ from talentscout.state import create_initial_state
 
 
 class _DemoOfflineModel:
-    """Deterministic offline model for --offline-demo CLI verification without API keys."""
-
     def assess_request(
         self,
         raw_request: str,

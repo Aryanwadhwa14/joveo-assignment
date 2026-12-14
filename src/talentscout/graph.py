@@ -145,5 +145,4 @@ def build_graph(
 
 
 def render_graph_mermaid(compiled_graph: Any) -> str:
-    """Return a Mermaid diagram of the compiled StateGraph."""
     return compiled_graph.get_graph().draw_mermaid()
