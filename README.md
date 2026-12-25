@@ -1,6 +1,6 @@
 # TalentScout AI
  
-An evidence-backed Talent Market Scout Agent built with **LangGraph**, **LangChain**, **Pydantic v2**, **FastAPI**, and **Next.js App Router**.
+An evidence-backed Talent Market Scout Agent built with **LangGraph**, **LangChain**, **Pydantic v2**, **FastAPI**, and **Next.js App Router**. 
  
 TalentScout turns a free-text hiring request (e.g., `"Data Analyst, Bangalore"` or `"Engineer, Texas"`) into a traceable market brief grounded in real job advertisements from the **Adzuna Jobs API**.
  
