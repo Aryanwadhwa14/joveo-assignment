@@ -9,7 +9,7 @@ TalentScout turns a free-text hiring request (e.g., `"Data Analyst, Bangalore"` 
 ```mermaid
 flowchart TD
   A(["START"]) --> B["intake"]
-  B --> C["assess_request"]
+  B --> C["assess_request"] 
   C -->|"ambiguous"| D["clarify_interrupt"]
   D --> C
   C -->|"needs_input or cancelled"| X["needs_input_stop"]
